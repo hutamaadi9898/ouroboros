@@ -1,12 +1,13 @@
 import { duringLoad } from './ui/titleLoading';
+import { connectGamepad } from './ui/titleGamepad';
 import { printMark } from './ui/titleMark';
 import type { BoardScene } from './scenes/BoardScene';
 import { readMeta, recordProgress, unlockedCoil } from './core/metaProfile';
 import { previewPlacement } from './core/shopPreview';
-import { activeDie, buyDie, canCashOut, cashOut, shopLinkSpent, dice, dieBag, equipDie, activeBoss, advance, blinds, buy, commit, goalTile, initial, previewOdds, quota, roll, type BoardId, type CoilRank, type Run } from './core/runState';
+import { activeDie, buyDie, canCashOut, cashOut, shopLinkSpent, dice, dieBag, equipDie, activeBoss, advance, blinds, buy, commit, goalTile, initial, previewOdds, quota, resolveMove, roll, type BoardId, type CoilRank, type Run } from './core/runState';
 import { loadRun, saveRun } from './core/saveManager';
 import { coordinates, type Link } from './core/board';
-import { resolveRoll, type Event } from './core/chainResolver';
+import type { Event } from './core/chainResolver';
 import { synth } from './audio/sfxSynth';
 
 const el = <T extends HTMLElement = HTMLElement>(id:string) => document.getElementById(id) as T;
@@ -85,7 +86,7 @@ export function openTitle(){
     const stage=run.phase==='shop'?'Shop':blinds[run.stage%3];
     const status=finished()?(run.phase==='won'?'Circuit complete':'Circuit broken'):'Ante '+(Math.floor(run.stage/3)+1)+' · '+stage;
     text('resume-label',finished()?'View result':'Continue');
-    text('resume-status',boardName()+difficulty()+' · '+status);
+    text('resume-status',boardName()+difficulty()+' · '+status+(run.shuffle?' · Shifting Table':''));
   }
   window.scrollTo(0,0);
   if(usingKeyboard) titleAction().focus({preventScroll:true});
@@ -132,6 +133,7 @@ function menuKey(e:KeyboardEvent){
   actions[next].focus();
 }
 printMark(el('wordmark'));
+connectGamepad(()=>{usingKeyboard=true});
 button('menu-start').onclick=button('menu-continue').onclick=()=>void enterBoard();
 button('menu-home').onclick=leaveBoard;
 button('menu-new').onclick=()=>configure(false);
@@ -164,6 +166,12 @@ function message(value:string){
   const hint=el('hint');
   if(hint && hint.textContent!==value)hint.textContent=value;
 }
+function disabledSnake(link:Link){
+  return link.kind==='snake' && link.from%2===0 && run.stage%3===2 && run.phase!=='shop' && activeBoss(run).id==='boss_parity_lock';
+}
+function visibleLinks(){
+  return run.links.filter(link=>!disabledSnake(link));
+}
 function draw(){
   if(fastForward || !board || app.hidden) return;
   const goal = run.phase==='shop'?100:goalTile(run);
@@ -185,22 +193,23 @@ function draw(){
       const preview=previewPlacement(run,shop,from,hovered);
       if(preview){
         const impact=preview.score?'+'+fmt(preview.score)+' before steps':'×'+factor(preview.mult)+' mult';
-        note=preview.links===0?'Inactive next blind · Goal is 75':from+' → '+hovered+' · '+(preview.loops?'Loop · ':'')+plural(preview.links,'link')+' · '+impact;
+        note=preview.links===0?(goalTile(advance(run))===75?'Inactive next blind · Goal is 75':'Inactive next blind · Even snake head'):from+' → '+hovered+' · '+(preview.loops?'Loop · ':'')+plural(preview.links,'link')+' · '+impact;
       }
     } else note=purchase.error;
   } else if(run.phase==='board' && hovered!==undefined && hovered<=goal){
-    const prediction=resolveRoll({tile:hovered,steps:[0],links:run.links,goal,boss:run.stage%3===2 && activeBoss(run).id==='boss_chain_dampener'?'dampener':undefined});
+    const prediction=resolveMove(run,hovered,0);
     mark(prediction.events);
     landings.push(hovered);
     isolate=true;
-    note='Tile '+hovered+(prediction.chain ? ' → '+prediction.events.filter(e=>e.linkId).map(e=>e.tile).join(' → ')+' · +'+prediction.points+' pts × '+factor(prediction.mult) : hovered===goal?' · Ends the round':' · No outgoing link');
+    const blocked=run.links.some(link=>link.from===hovered&&disabledSnake(link));
+    note='Tile '+hovered+(blocked?' · Snake disabled by the Odd Tax':prediction.chain ? ' → '+prediction.events.filter(e=>e.linkId).map(e=>e.tile).join(' → ')+' · +'+prediction.points+' pts × '+factor(prediction.mult) : hovered===goal?' · Ends the round':prediction.mire?' · Mire: lose a nudge':' · No outgoing link');
   } else if (run.phase==='board' && run.pending!==null) {
     const result=commit(run,nudge)?.result;
     if(result) {
       mark(result.events);isolate=true;
       const walk=result.events.filter(e=>e.kind==='walk');
       landings.push(walk.at(-1)?.tile??run.tile);
-      note='Tile '+landings[0]+(result.chain?' → '+result.tile+' · '+plural(result.chain,'link'):'')+' · +'+fmt(result.score);
+      note='Tile '+landings[0]+(result.chain?' → '+result.tile+' · '+plural(result.chain,'link'):'')+' · +'+fmt(result.score)+(result.mire?' · Mire: −1 nudge':'');
     }
   } else if(run.phase==='board' && (tracing || held)){
     isolate=true;
@@ -211,11 +220,12 @@ function draw(){
   for(const [tile,btn] of tiles){
     btn.classList.toggle('goal',tile===goal);
     const outgoing=run.links.find(l=>l.from===tile);
-    btn.classList.toggle('entry',!!outgoing);
+    const inactive=outgoing&&disabledSnake(outgoing);
+    btn.classList.toggle('entry',!!outgoing&&!inactive);
     const legal=!!shop && from!==undefined && destinations.has(tile);
     const chance=odds.get(tile);
     const oddsLabel=chance?Number((chance*100).toFixed(1))+'%':'';
-    const label='Tile '+tile+(tile===run.tile?', your token':'')+(tile===goal?', goal':'')+(outgoing?', '+outgoing.kind+' to '+outgoing.to:'')+(legal?', valid destination':'')+(chance?', '+oddsLabel+' chance':'');
+    const label='Tile '+tile+(tile===run.tile?', your token':'')+(tile===goal?', goal':'')+(inactive?', snake disabled by the Odd Tax':outgoing?', '+outgoing.kind+' to '+outgoing.to:'')+(legal?', valid destination':'')+(chance?', '+oddsLabel+' chance':'');
     if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
     btn.classList.toggle('pick',from===tile);
     btn.classList.toggle('muted',tile>goal);
@@ -223,7 +233,7 @@ function draw(){
     if(chance)btn.dataset.odds=oddsLabel;
     else delete btn.dataset.odds;
   }
-  board.display({tile:run.tile,goal,links:run.links,contrast:prefs.contrast,focus:isolate?focus:undefined,landings,ghost});
+  board.display({tile:run.tile,goal,links:visibleLinks(),contrast:prefs.contrast,focus:isolate?focus:undefined,landings,ghost});
   message(note);
   if(usingKeyboard&&shop&&from!==undefined)tell(note);
 }
@@ -328,10 +338,14 @@ function render(){
   meter.setAttribute('aria-valuenow',String(Math.min(run.total,quota(run))));
   meter.querySelector('i')!.style.width=pct+'%';
   text('score-title',pct>=100?'Quota met ✓':'Round total');
-  const boss=activeBoss(run);
-  text('boss-kind',run.stage%3===2?'Active boss':'Upcoming boss');
+  const boss=activeBoss(run.phase==='shop'?advance(run):run);
+  const bossLabel=run.phase==='board'&&run.stage%3===2?'Active boss':finished()?'Last boss':'Upcoming boss';
+  text('boss-kind',bossLabel+(run.shuffle?' · Shifting Table':''));
   text('boss-name',boss.name);
-  text('boss-rule',boss.rule+(boss.id==='boss_chain_dampener'?' Add links near exits to trigger again next roll.':''));
+  const finale=run.shuffle&&run.stage<6?activeBoss({...run,stage:8}):undefined;
+  const rule=(id:string,copy:string)=>id==='boss_parity_lock'?'Snakes starting on even tiles are disabled.':copy;
+  const forecast=finale&&finale.id!==boss.id?' Final: '+finale.name+' · '+rule(finale.id,finale.rule):'';
+  text('boss-rule',rule(boss.id,boss.rule)+(boss.id==='boss_chain_dampener'?' Add links near exits to trigger again next roll.':'')+forecast);
   document.querySelector<HTMLImageElement>('.seal')!.src=icon(boss.id);
   button('restart').disabled=button('menu-home').disabled=!!fastForward;
   button('trace').disabled=!!fastForward || run.phase!=='board';
@@ -410,21 +424,25 @@ function render(){
       save();render();focusAction('roll');tell(detail);
     };
   } else {
-    action.innerHTML='<h2>'+(run.phase==='won'?'Circuit complete':'Circuit broken')+'</h2><p>Ante '+ante+' · Best chain: '+plural(run.maxChain,'link')+' · '+plural(run.draws,'roll')+'</p><button class="primary" id="again">Replay this seed</button><button id="fresh">New run</button>';
+    const outcome=run.phase==='won'?'Circuit complete':'Circuit broken';
+    const recap=run.phase==='won'?'All nine blinds cleared.':fmt(quota(run)-run.total)+' points short of the quota.';
+    action.innerHTML='<div class="run-result"><img src="'+icon('run-'+run.phase)+'" alt="" width="96" height="64"><div><h2>'+outcome+'</h2><p>'+recap+'</p></div></div>'+
+      '<p>Ante '+ante+' · Best chain: '+plural(run.maxChain,'link')+' · '+plural(run.draws,'roll')+(run.shuffle?' · Shifting Table':'')+'</p>'+
+      '<button class="primary" id="again">Replay this seed</button><button id="fresh">New run</button>';
     const records=document.createElement('p');
     const p=readMeta();
     records.textContent='Career · '+plural(p.wins,'win')+' · Best roll '+fmt(p.bestScore)+' · '+plural(p.achievements.length,'achievement');
     action.append(records);
-    button('again').onclick=()=>start(run.seed,run.boardId,run.coilRank,run.singleLink);
-    button('fresh').onclick=()=>start(randomSeed(),run.boardId,run.coilRank,run.singleLink);
+    button('again').onclick=()=>start(run.seed,run.boardId,run.coilRank,run.singleLink,run.shuffle);
+    button('fresh').onclick=()=>start(randomSeed(),run.boardId,run.coilRank,run.singleLink,run.shuffle);
   }
   draw();
 }
-function start(seed:string,boardId:BoardId='brd_classic',coilRank:CoilRank=1,singleLink=false){
+function start(seed:string,boardId:BoardId='brd_classic',coilRank:CoilRank=1,singleLink=false,shuffle=false){
   endGuide();fastForward=undefined;shop=undefined;from=undefined;nudge=0;hovered=undefined;held=false;
   sessionId=randomSeed()+randomSeed();
   persist('session',sessionId);
-  run=initial(seed,boardId,coilRank,singleLink);detail=boardId==='brd_vipers'?'Pit of Vipers · Aim for the ladder at 4, then 16.':'Reach the quota before your rolls run out.';
+  run=initial(seed,boardId,coilRank,singleLink,shuffle);detail=boardId==='brd_vipers'?'Pit of Vipers · Aim for the ladder at 4, then 16.':'Reach the quota before your rolls run out.';
   save();render();focusAction('roll');tell('New run. Small Blind.');
 }
 function shopNote(gold:number){
@@ -493,7 +511,7 @@ function play(change:-1|0|1){
       const cue=e.kind==='ladder'||e.kind==='snake'||e.kind==='overdrive'?e.kind:'walk';
       if(e.linkId) {
         charges.set(e.linkId,(charges.get(e.linkId)??2)-1);links++;
-        board.display({tile,goal:goalTile(run),links:run.links,contrast:prefs.contrast,charges,focus:new Set([e.linkId])});
+        board.display({tile,goal:goalTile(run),links:visibleLinks(),contrast:prefs.contrast,charges,focus:new Set([e.linkId])});
       }
       synth.play(cue,Math.max(0,links-1));
       const label=e.kind==='overdrive'?'OVERDRIVE!':e.kind==='ladder'?'Climb':e.kind==='snake'?'Slide':e.kind==='goal'?'Summit':'Walk';
@@ -565,7 +583,7 @@ button('trace').onclick=()=>{tracing=!tracing;hovered=undefined;button('trace').
 button('speed').onclick=()=>{speed=speed===4?1:speed*2;persist('speed',String(speed));applySettings()};
 button('menu-help').onclick=button('help').onclick=()=>{
   uiSound('select');
-  html('content','<h2 id="dialog-title">The great circuit</h2><img class="art" alt="" src="'+import.meta.env.BASE_URL+'assets/pixel/serpent.svg"><p><b>Beat the quota, not the board.</b> Each step earns 3 points. Ladders add points. Snakes multiply them. Both can trigger twice per roll.</p><p>Keep the die or spend a nudge to adjust it by one. Each roll banks its own points × multiplier. Ten links double the multiplier. Reaching the crown ends the blind early with 50 bonus points.</p><p>After a clear, buy links by picking a start and an end tile. Wire exits to other entries. Buy loaded dice to narrow the possible faces, then switch freely before rolling. Beat three blinds in each of three antes.</p><p><kbd>Space</kbd> roll, keep or skip · <kbd>← →</kbd> pick nudges · <kbd>Enter</kbd> select · <kbd>Esc</kbd> cancel placement. Turn on Trace to highlight reachable chains.</p>');
+  html('content','<h2 id="dialog-title">The great circuit</h2><img class="art" alt="" src="'+import.meta.env.BASE_URL+'assets/pixel/serpent.svg"><p><b>Beat the quota, not the board.</b> Each step earns 3 points. Ladders add points. Snakes multiply them. Both can trigger twice per roll.</p><p>Keep the die or spend a nudge to adjust it by one. Each roll banks its own points × multiplier. Ten links double the multiplier. Reaching the crown ends the blind early with 50 bonus points.</p><p>After a clear, buy links by picking a start and an end tile. Wire exits to other entries. Buy loaded dice to narrow the possible faces, then switch freely before rolling. Beat three blinds in each of three antes.</p><p><kbd>Space</kbd> roll, keep or skip · <kbd>← →</kbd> pick nudges · <kbd>Enter</kbd> select · <kbd>Esc</kbd> cancel placement. Turn on Trace to highlight reachable chains.</p><p>Controller: D-pad or left stick to move, A to select, B to go back. Use left or right to change a board or difficulty.</p>');
   dialog.showModal();
 };
 button('menu-options').onclick=button('options').onclick=()=>{
@@ -602,19 +620,24 @@ function configure(daily:boolean){
   const bronze=unlockedCoil(readMeta())===2;
   const warning=hasRun&&!finished()?'Starting replaces your current run. ':'';
   html('content','<h2 id="dialog-title">'+(daily?'Daily practice':'New run')+'</h2>'+
-    '<p>'+warning+(daily?'Same seed for everyone. Changes at midnight UTC.':'Repeat a seed to replay its dice sequence.')+'</p>'+
+    '<p>'+warning+(daily?'Same seed for everyone. Changes at midnight UTC.':'Reuse a seed to replay.')+'</p>'+
     '<form id="new-game"><label for="layout">Starting board</label>'+
-    '<select id="layout"><option value="brd_classic">Classic 10×10</option><option value="brd_vipers">Pit of Vipers · challenge</option></select>'+
+    '<div class="board-selection"><img id="layout-icon" alt="" width="40" height="40"><select id="layout"><option value="brd_classic">Classic 10×10</option><option value="brd_vipers">Pit of Vipers</option></select></div>'+
     '<label for="coil">Difficulty</label><select id="coil"><option value="1">Copper Coil · Standard</option><option value="2" '+(bronze?'':'disabled')+'>Bronze Coil · Boss quotas +20%</option>'+
     (bronze?'<option value="single">Bronze · One link per shop</option>':'')+'</select>'+
     (bronze?'<small id="single-note" hidden>Boss quotas +20%. One ladder or snake per shop. Dice don’t count.</small>':'<small class="lock-note">Win a run to unlock Bronze Coil.</small>')+
+    (daily?'':'<label class="shuffle-choice"><input id="shuffle" type="checkbox"> Shifting Table · Seeded boss variants</label>')+
     (daily?'<label>Daily seed · UTC<input id="seed-input" readonly></label>':
-      '<button type="button" id="daily">Daily practice · UTC</button><label>Seed (optional)<input id="seed-input" maxlength="32" placeholder="Random seed" autocomplete="off"></label>')+
+      '<div class="seed-choice"><label for="seed-input">Seed (optional)</label><button type="button" id="daily" title="Use the daily practice seed">Daily · UTC</button></div><input id="seed-input" maxlength="32" placeholder="Random seed" autocomplete="off">')+
     '<button class="primary">Start run</button></form>');
   const layout=el<HTMLSelectElement>('layout');
   const coil=el<HTMLSelectElement>('coil');
   const input=el<HTMLInputElement>('seed-input');
   layout.value=run.boardId??'brd_classic';
+  const showBoard=()=>{el<HTMLImageElement>('layout-icon').src=icon(layout.value==='brd_vipers'?'board-vipers':'board-classic')};
+  layout.onchange=showBoard;
+  showBoard();
+  if(!daily)el<HTMLInputElement>('shuffle').checked=!!run.shuffle;
   coil.value=bronze&&run.coilRank===2?(run.singleLink?'single':'2'):'1';
   if(bronze){
     const explain=()=>{el('single-note').hidden=coil.value!=='single'};
@@ -624,7 +647,7 @@ function configure(daily:boolean){
   const setDate=()=>{
     const stamp=new Date().toISOString().slice(0,10);
     input.value=stamp;
-    if(!daily)text('daily','Daily practice · '+stamp+' UTC');
+    if(!daily)input.focus();
   };
   if(daily)setDate();
   else button('daily').onclick=setDate;
@@ -634,9 +657,10 @@ function configure(daily:boolean){
     const boardId=layout.value as BoardId;
     const rank=unlockedCoil(readMeta())===2 && ['2','single'].includes(coil.value)?2:1;
     const single=rank===2 && coil.value==='single';
+    const shuffle=!daily&&el<HTMLInputElement>('shuffle').checked;
     dialog.close();
-    if(app.hidden)void enterBoard(()=>start(next,boardId,rank,single));
-    else start(next,boardId,rank,single);
+    if(app.hidden)void enterBoard(()=>start(next,boardId,rank,single,shuffle));
+    else start(next,boardId,rank,single,shuffle);
   };
   dialog.showModal();
 }

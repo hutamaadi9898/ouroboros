@@ -4,15 +4,18 @@ import snakes from './data/snakes.json';
 import dice from './data/dice.json';
 import bosses from './data/bosses.json';
 import relics from './data/totems_and_glyphs.json';
-import { activeBoss, dice as playableDice, initial, quotas } from './core/runState';
+import { dice as playableDice, playableBossIds } from './core/runState';
 
 type RawEntry = {id:string; name:string; effect?:string; rarity?:string; tier?:string; rule?:string; special?:string; counterplay?:string; cost?:number};
 type Entry = RawEntry & { category:string; icon:string; playable:boolean };
-const available = new Set(['lad_wooden','snk_garden',...playableDice.map(die => die.id),...quotas.map((_,i) => activeBoss({...initial('codex'),stage:i*3}).id)]);
+const available = new Set(['lad_wooden','snk_garden',...playableDice.map(die => die.id),...playableBossIds]);
 const liveHints:Record<string,string> = {
   boss_short_board:'Build low loops so your token stays below tile 75 and you can use all six rolls.',
   boss_heavy_dice:'Plan for the shorter, amended die faces. Spend a nudge only when it opens a better route.',
-  boss_chain_dampener:'The chain stops after six links. Focus on short, high-value circuits and build more entry ladders near their exits.'
+  boss_chain_dampener:'The chain stops after six links. Focus on short, high-value circuits and build more entry ladders near their exits.',
+  boss_short_fuse:'This Shifting Table boss gives four rolls and a lower quota. Build routes you can reach immediately.',
+  boss_quicksand:'This Shifting Table boss halves empty landings. Trace each die and save nudges for active entries.',
+  boss_parity_lock:'Even-headed snakes are disabled. Check where an odd-headed snake can reconnect your ladders.'
 };
 const groups: [string, RawEntry[], string?][] = [
   ['Ladders',ladders,'ladder'],['Snakes',snakes,'snake'],['Dice',dice],['Bosses',bosses],

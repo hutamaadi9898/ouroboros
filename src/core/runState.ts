@@ -31,13 +31,16 @@ function startingBag(boardId?:BoardId):DieId[] {
   });
 }
 export const blinds = ['Small Blind','Big Blind','Boss Blind'] as const;
-const bossOrder = ['boss_short_board','boss_heavy_dice','boss_chain_dampener'].map(id => catalog.bosses.find(b => b.id === id)!);
+export const playableBossIds = ['boss_short_board','boss_heavy_dice','boss_chain_dampener','boss_short_fuse','boss_quicksand','boss_parity_lock'] as const;
+const playableBosses = playableBossIds.map(id => catalog.bosses.find(b => b.id === id)!);
+const bossOrder = playableBosses.slice(0,3);
 export const bosses = bossOrder.map(b => b.name);
 export type Run = {
   seed:string;
   boardId?:BoardId;
   coilRank?:CoilRank;
   singleLink?:boolean;
+  shuffle?:boolean;
   lastLinkStage?:number;
   dieId?:DieId;
   bag?:DieId[];
@@ -71,10 +74,21 @@ export function buyDie(s:Run,id:DieId) {
   if (s.gold < die.cost) return {error:'Need ' + die.cost + ' gold'};
   return {next:{...s,gold:s.gold-die.cost,bag:[...bag,id]}};
 }
-export const activeBoss = (s:Run) => bossOrder[Math.floor(s.stage / 3)];
+export function activeBoss(s:Run) {
+  const index = Math.floor(s.stage / 3);
+  if (!s.shuffle || index === 0) return bossOrder[index];
+  const choose = seeded(s.seed,'boss');
+  const hourglass = choose() < .5;
+  const mire = choose() < .5;
+  if (index === 1 && hourglass) return playableBosses[3];
+  if (index === 2 && choose() < 1/3) return playableBosses[5];
+  if (index === 2 && mire) return playableBosses[4];
+  return bossOrder[index];
+}
 function currentRule(s:Run) {
   return s.stage % 3 === 2 ? activeBoss(s) : undefined;
 }
+export const rollLimit = (s:Run) => layout(s.boardId).base_rolls + (currentRule(s)?.params.roll_delta ?? 0);
 export const goalTile = (s:Run) => currentRule(s)?.params.goal_tile ?? layout(s.boardId).goal_tile;
 
 function adjustedFace(s:Run, raw:number) {
@@ -82,7 +96,8 @@ function adjustedFace(s:Run, raw:number) {
   if (rule?.id !== 'boss_heavy_dice') return raw;
   return Math.max(rule.params.min_positive ?? 1, raw + (rule.params.positive_delta ?? -1));
 }
-export function initial(seed:string,boardId:BoardId = 'brd_classic',coilRank:CoilRank = 1,singleLink = false):Run {
+export function initial(seed:string,boardId:BoardId = 'brd_classic',coilRank:CoilRank = 1,singleLink = false,shuffle = false):Run {
+  if (typeof shuffle !== 'boolean') throw new Error('Invalid boss shuffle');
   if (!coilRanks.includes(coilRank)) throw new Error('Unsupported Coil rank');
   if (typeof singleLink !== 'boolean' || (singleLink && coilRank !== 2)) throw new Error('Single-link play requires Bronze');
   const board = layout(boardId);
@@ -93,6 +108,7 @@ export function initial(seed:string,boardId:BoardId = 'brd_classic',coilRank:Coi
   return {
     ...(coilRank === 1 ? {} : {coilRank}),
     ...(singleLink ? {singleLink} : {}),
+    ...(shuffle ? {shuffle} : {}),
     seed,boardId,bag:startingBag(boardId),dieId:'die_standard',draws:0,stage:0,tile:1,rolls:board.base_rolls,nudges:board.base_nudges,total:0,
     gold:board.start_gold,maxChain:0,links,pending:null,phase:'board'
   };
@@ -101,7 +117,8 @@ export function quota(s:Run) {
   const blind = s.stage % 3;
   const base = quotas[Math.floor(s.stage / 3)][blind];
   const modifiers = catalog.ranks[(s.coilRank ?? 1)-1].cumulative_modifiers;
-  return Math.ceil(base * modifiers.all_quota_mult * (blind === 2 ? modifiers.boss_quota_mult : 1));
+  const bossFactor = blind === 2 ? modifiers.boss_quota_mult * (currentRule(s)?.params.quota_mult ?? 1) : 1;
+  return Math.ceil(base * modifiers.all_quota_mult * bossFactor);
 }
 export function reward(s:Run) {
   const overkill = s.total >= quota(s)*5 ? 2 : s.total >= quota(s)*2 ? 1 : 0;
@@ -123,8 +140,10 @@ export function roll(s:Run):Run {
   return {...s,draws:s.draws+1,pending};
 }
 export function resolveMove(s:Run,tile:number,step:number) {
-  const boss = currentRule(s)?.id === 'boss_chain_dampener' ? 'dampener' : undefined;
-  return resolveRoll({tile,steps:[step],links:s.links,boss,goal:goalTile(s)});
+  const id = currentRule(s)?.id;
+  const boss = id === 'boss_chain_dampener' ? 'dampener' : id === 'boss_quicksand' ? 'mire' : undefined;
+  const links = id === 'boss_parity_lock' ? s.links.filter(link=>link.kind !== 'snake' || link.from % 2 !== 0) : s.links;
+  return resolveRoll({tile,steps:[step],links,boss,goal:goalTile(s)});
 }
 export function commit(s:Run, nudge:-1|0|1) {
   if (s.pending === null || s.rolls < 1 || s.phase !== 'board') return null;
@@ -148,8 +167,9 @@ export function buy(s:Run,kind:Link['kind'],from:number,to:number) {
   return error ? {error} : {next:{...s,...(s.singleLink ? {lastLinkStage:s.stage} : {}),links:[...s.links,link],gold:s.gold-cost}};
 }
 export function advance(s:Run):Run {
-  const board = layout(s.boardId);
-  return s.phase === 'shop' && s.stage < quotas.length * 3 - 1 ? {...s,phase:'board',stage:s.stage+1,tile:1,total:0,rolls:board.base_rolls,nudges:board.base_nudges,pending:null} : s;
+  if (s.phase !== 'shop' || s.stage >= quotas.length * 3 - 1) return s;
+  const next = {...s,stage:s.stage+1};
+  return {...next,phase:'board',tile:1,total:0,rolls:rollLimit(next),nudges:layout(s.boardId).base_nudges,pending:null};
 }
 
 export function previewOdds(s: Run) {

@@ -42,3 +42,5 @@
 - Title-screen checkpoint: added a box-print main menu, continue and daily flows, local trophies, a real asynchronous loading and retry sequence, a 52-SVG original edition set, including all 18 catalog dice, and a 13-cue optional-audio suite. The game renderer waits until Start or Continue. Older default runs still load.
 - Repeat testing advanced the gameplay too: useful shop preview, max-payout Bank, Bronze progression, and an optional one-link-per-shop Bronze contract. Regular Copper and Bronze remain separate from the optional contract.
 - Provider deployment is not part of this checkpoint. The independent reviews cover the browser slice. Actual device timing, listening and player persistence remain to be verified using the playtest protocol.
+
+- Added optional Shifting Table: seeded boss pairings, explicit final-boss forecast, and tested route adaptation to Odd Tax. Added standard-layout controller support with synthetic tests only, plus board and result portraits. Existing defaults and saves were preserved. Physical controller behavior is unconfirmed.

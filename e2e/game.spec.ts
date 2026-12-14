@@ -188,3 +188,51 @@ test('title, trophies, settings and daily practice preserve the pending run unti
   await expect(page.locator('#game canvas')).toHaveCount(1);
   await expect(page.locator('#roll')).toBeEnabled();
 });
+
+test('standard gamepad: one action per release, title, roll, return and modal navigation',async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>{
+    const pad={connected:true,index:0,mapping:'standard',axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))};
+    Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});
+    window.addEventListener('test-pad',event=>{
+      const control=(event as CustomEvent<number>).detail;
+      pad.buttons.forEach((button,index)=>{button.pressed=index===control});
+      pad.axes[1]=control===16 ? .93 : 0;
+    });
+  });
+  const press=async (key:number,hold=false)=>{
+    await page.evaluate(async ({key,hold})=>{
+      const step=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+      window.dispatchEvent(new CustomEvent('test-pad',{detail:key}));
+      await step();
+      if(!hold){
+        window.dispatchEvent(new CustomEvent('test-pad',{detail:-1}));
+        await step();
+      }
+    },{key,hold});
+  };
+  await page.goto('/');
+  await expect(page.locator('#menu-start')).toBeVisible();
+  await press(0,true);
+  await expect(page.locator('#roll')).toBeFocused({timeout:20000});
+  await press(-1);
+  await press(0);
+  await expect(page.locator('#keep')).toBeFocused();
+  await press(0);
+  await expect(page.locator('#total')).toHaveText('286');
+  await press(1);
+  await expect(page.locator('#menu-continue')).toBeFocused();
+  await press(16);
+  await expect(page.locator('#menu-new')).toBeFocused();
+  await press(15);
+  await expect(page.locator('#menu-daily')).toBeFocused();
+  await press(0);
+  await expect(page.locator('#dialog')).toBeVisible();
+  await press(13);
+  await expect(page.locator('#layout')).toBeFocused();
+  await press(15);
+  await expect(page.locator('#layout')).toHaveValue('brd_vipers');
+  await press(1);
+  await expect(page.locator('#dialog')).toBeHidden();
+  await expect(page.locator('#menu-daily')).toBeFocused();
+});

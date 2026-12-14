@@ -246,3 +246,31 @@ dialog .close:hover{background:var(--plum)}
 @media(max-width:760px){
   .action[data-phase=shop] #hint{grid-row:2}
 }
+body.pad-active :is(button,a,input,select):focus{outline:3px solid #fff1b9;outline-offset:3px}
+body.pad-active #tiles button:focus{outline-offset:-3px;z-index:1}
+.run-result{display:grid;grid-template-columns:min-content 1fr;align-items:center;gap:11px}
+.run-result img{display:block}
+.run-result p{margin-top:5px}
+.board-selection,.shuffle-choice{display:flex;align-items:center;gap:9px}
+.board-selection select{min-width:0;flex:1}
+.shuffle-choice{font-size:14px;min-height:38px;margin:0 0 10px}
+.shuffle-choice input{width:18px;height:18px;flex:none;accent-color:var(--gold);margin:0}
+@media(max-width:375px){
+  .run-result img{width:72px;height:48px}
+  dialog{padding:16px}
+  #new-game #coil,#new-game #layout{font-size:14px}
+}
+.seed-choice{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seed-choice #daily{width:auto;margin:0;min-height:32px;padding:3px 10px;font-size:13px}
+@media(max-height:660px){
+  dialog:has(#new-game){max-height:95svh;padding:14px}
+  dialog:has(#new-game) #dialog-title{margin-bottom:6px}
+  dialog:has(#new-game) p{font-size:13px;line-height:1.35;margin:7px 0 9px}
+  #new-game :is(#coil,#layout,#seed-input){margin:3px 0 8px;min-height:40px;padding:7px}
+  #new-game small{font-size:12px;margin:-2px 0 6px}
+  .shuffle-choice{font-size:13px;margin:0 0 7px}
+}
+@media(min-width:376px) and (max-width:425px){
+  .action:has(#roll){grid-template-columns:1.05fr 1fr}
+  .action .dice h2{font-size:20px}
+}

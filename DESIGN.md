@@ -27,3 +27,7 @@ Use Impeccable to review hierarchy, contrast, responsive composition, and the re
 ## Opening the box
 
 The title should feel like the lid, not another dashboard. Put the original serpent print in one large area, a short list of familiar actions beside it, and show the saved run only when there is a valid save. Start and Continue enter the table. The loading face reports actual engine startup or a retryable failure, not a timed animation. Keep the title usable while the renderer is still unloaded; own the handoff from keyboard, touch, and reduced-motion mode.
+
+### Edition asset checks
+
+The title, loader, controls, trophies, active pieces and all dice use project-owned artwork. Artwork for inactive catalog concepts describes the design and is not evidence they are implemented. Ship a new asset only when it serves navigation, tells a gameplay state apart, or adds specific character to a visible screen. In screenshots and browser audits, confirm the icon loaded and that its meaning survives without the icon or color.

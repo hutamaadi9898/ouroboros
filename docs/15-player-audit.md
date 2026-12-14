@@ -47,3 +47,9 @@ Headless strategy tests exposed that a strong builder can spend more than half i
 | Audio implementation | 9 | Verified controls, clipping protection and opt-in behavior; human listening and hardware/browser checks are still required. |
 
 At 4 Mbps / 100 ms in the reviewer’s local Chromium setup, median title readiness was 755 ms at 360 × 640 and 825 ms on desktop, with 75,929 encoded bytes before selecting Start. All six trials deferred Phaser until intent. These are lab measurements under simulation, not broadband, Cloudflare, or real-device measurements.
+
+## Shifting Table follow-up
+
+An optional seeded variant offers six distinct boss combinations. The final rule is shown before the player makes irreversible shop choices. In the independently repeated 500-seed paired tests, one former universal route lost every Odd Tax matchup; changing to an odd-head circuit recovered those same matchups. In an on-screen reproduction, the old route scored 396 of 5,760 and the adapted route reached 17,404 on the same seed. This raises strategy to **9/10 for the slice**. Replayability remains **8/10**: a disclosed, learned answer is still not broad run-to-run invention.
+
+The owner rejected the title/HUD’s aesthetic despite the preceding technical visual review. The earlier 9 was an evaluator’s narrow report, not acceptance. A new visual pass must re-evaluate the menu, play HUD, and Codex on the actual render, with motion and reduced-motion checked separately.

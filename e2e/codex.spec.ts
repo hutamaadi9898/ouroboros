@@ -33,5 +33,20 @@ test('unimplemented dice show original art without being marked playable',async 
   await expect(page.getByRole('status')).toHaveText('18 of 96 entries');
   const card=page.locator('article').filter({has:page.locator('img[src$="/die-quantum.svg"]')});
   await expect(card.getByText('Design catalog')).toBeVisible();
+  await card.locator('img').scrollIntoViewIfNeeded();
   await expect.poll(()=>card.locator('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+});
+
+test('Shifting Table bosses are visible with playable art and specific counterplay',async ({page})=>{
+  await page.goto('/codex.html');
+  await page.getByRole('combobox',{name:'Category'}).selectOption('Bosses');
+  await page.getByRole('checkbox',{name:'Playable now'}).check();
+  for(const [id,hint] of [['short-fuse','four rolls'],['quicksand','halves empty landings']]){
+    const art=page.locator('img[src$="/boss-'+id+'.svg"]');
+    const card=page.locator('article').filter({has:art});
+    await art.scrollIntoViewIfNeeded();
+    await expect.poll(()=>art.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+    await card.getByText('Counterplay',{exact:true}).click();
+    await expect(card.getByText(new RegExp(hint))).toBeVisible();
+  }
 });
