@@ -103,6 +103,12 @@ export function reward(s:Run) {
   const overkill = s.total >= quota(s)*5 ? 2 : s.total >= quota(s)*2 ? 1 : 0;
   return quotas[Math.floor(s.stage / 3)][3] + s.stage % 3 + Math.min(5,Math.floor(s.gold / 5)) + overkill;
 }
+function settleBlind(s:Run):Run {
+  const phase = s.total < quota(s) ? 'lost' : s.stage === quotas.length * 3 - 1 ? 'won' : 'shop';
+  return {...s,rolls:0,phase,gold:s.gold + (phase === 'shop' ? reward(s) : 0)};
+}
+export const canCashOut = (s:Run) => s.phase === 'board' && s.pending === null && s.rolls > 0 && s.total >= 5 * quota(s);
+export const cashOut = (s:Run):Run => canCashOut(s) ? settleBlind(s) : s;
 export function roll(s:Run):Run {
   if (s.phase !== 'board' || s.pending !== null || s.rolls < 1) return s;
   const rng = seeded(s.seed,'dice');
@@ -122,11 +128,7 @@ export function commit(s:Run, nudge:-1|0|1) {
     ...s,pending:null,rolls:result.finished?0:s.rolls-1,nudges:Math.max(0,s.nudges-Math.abs(nudge)-Number(result.mire)),
     tile:result.tile,total:s.total+result.score,maxChain:Math.max(s.maxChain,result.chain)
   };
-  if (!next.rolls) {
-    next.phase = next.total < quota(next) ? 'lost' : next.stage === quotas.length * 3 - 1 ? 'won' : 'shop';
-    if (next.phase === 'shop') next.gold += reward(next);
-  }
-  return {next,result};
+  return {next:next.rolls ? next : settleBlind(next),result};
 }
 export function buy(s:Run,kind:Link['kind'],from:number,to:number) {
   const link:Link = kind==='ladder'
