@@ -166,3 +166,6 @@ img{image-rendering:pixelated}
 ::selection{background:#edc377;color:var(--plum)}
 #tiles button{text-shadow:-1px 0 #231c31,1px 0 #231c31,0 -1px #231c31,0 1px #231c31}
 @media(max-width:375px){.action:has(#roll){grid-template-columns:1.1fr 1fr}.dice{gap:6px}.dice h2{font-size:18px}}
+.tile-number{display:block;padding:0 1px 1px;background:#14332f;pointer-events:none}
+#tiles button.goal .tile-number{background:#5a392f}
+.contrast .tile-number{background:#231c31}

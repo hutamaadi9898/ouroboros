@@ -81,7 +81,7 @@ function draw(){
   let ghost:Link|undefined;
   let isolate=false;
   const mark=(events:Event[])=>{for(const e of events) if(e.linkId) focus.add(e.linkId)};
-  let note=detail;
+  let note=guide && run.stage===0 && run.rolls===6 && run.phase==='board' && run.pending===null ? 'Roll the die. Tile 3 starts a chain.' : detail;
   if(shop && from!==undefined && hovered!==undefined && hovered!==from){
     const purchase=buy(run,shop,from,hovered);
     if(purchase.next){
@@ -369,7 +369,9 @@ for(let tile=1;tile<=100;tile++){
   const pos=coordinates(tile,10);
   const btn=document.createElement('button');
   btn.style.gridArea=(pos.row+1)+'/'+(pos.col+1);
-  btn.textContent=String(tile);btn.dataset.tile=String(tile);
+  const number=document.createElement('span');
+  number.className='tile-number';number.textContent=String(tile);number.setAttribute('aria-hidden','true');
+  btn.append(number);btn.dataset.tile=String(tile);
   btn.setAttribute('aria-label','Tile '+tile);
   btn.tabIndex=tile===focusTile?0:-1;
   btn.onfocus=()=>{
