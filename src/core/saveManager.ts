@@ -1,4 +1,4 @@
-import { boardIds, dice, dieBag, type Run } from './runState';
+import { boardIds, coilRanks, dice, dieBag, type Run } from './runState';
 import { placement, type Link } from './board';
 
 type Store = Pick<Storage,'getItem'|'setItem'|'removeItem'>;
@@ -28,6 +28,7 @@ function validDice(run:Run) {
 
 function validRun(run: Run) {
   return run && typeof run.seed === 'string' && run.seed.length <= 4096
+    && (run.coilRank === undefined || coilRanks.includes(run.coilRank))
     && (run.boardId === undefined || boardIds.includes(run.boardId)) && validDice(run)
     && [run.draws,run.stage,run.tile,run.rolls,run.nudges,run.total,run.gold,run.maxChain].every(x => Number.isSafeInteger(x) && x >= 0)
     && run.stage <= 8 && run.draws <= 54 && run.tile >= 1 && run.tile <= (run.stage === 2 ? 75 : 100)

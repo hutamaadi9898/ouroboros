@@ -5,6 +5,8 @@ import { seeded } from './rng';
 
 validateCatalogs();
 export const quotas = anteTable.slice(0,3);
+export const coilRanks = [1,2] as const;
+export type CoilRank = typeof coilRanks[number];
 export const boardIds = ['brd_classic','brd_vipers'] as const;
 export type BoardId = typeof boardIds[number];
 function layout(id:BoardId = 'brd_classic') {
@@ -34,6 +36,7 @@ export const bosses = bossOrder.map(b => b.name);
 export type Run = {
   seed:string;
   boardId?:BoardId;
+  coilRank?:CoilRank;
   dieId?:DieId;
   bag?:DieId[];
   draws:number;
@@ -77,18 +80,25 @@ function adjustedFace(s:Run, raw:number) {
   if (rule?.id !== 'boss_heavy_dice') return raw;
   return Math.max(rule.params.min_positive ?? 1, raw + (rule.params.positive_delta ?? -1));
 }
-export function initial(seed:string,boardId:BoardId = 'brd_classic'):Run {
+export function initial(seed:string,boardId:BoardId = 'brd_classic',coilRank:CoilRank = 1):Run {
+  if (!coilRanks.includes(coilRank)) throw new Error('Unsupported Coil rank');
   const board = layout(boardId);
   const links:Link[] = [
     ...board.ladders.map(([from,to,id],i) => ({id:'lad-'+i,kind:'ladder' as const,from:Number(from),to:Number(to),rate:catalog.ladders.find(l => l.id === id)!.base_rate})),
     ...board.snakes.map(([from,to,id],i) => ({id:'snk-'+i,kind:'snake' as const,from:Number(from),to:Number(to),mult:catalog.snakes.find(s => s.id === id)!.mult}))
   ];
   return {
+    ...(coilRank === 1 ? {} : {coilRank}),
     seed,boardId,bag:startingBag(boardId),dieId:'die_standard',draws:0,stage:0,tile:1,rolls:board.base_rolls,nudges:board.base_nudges,total:0,
     gold:board.start_gold,maxChain:0,links,pending:null,phase:'board'
   };
 }
-export const quota = (s:Run) => quotas[Math.floor(s.stage / 3)][s.stage % 3];
+export function quota(s:Run) {
+  const blind = s.stage % 3;
+  const base = quotas[Math.floor(s.stage / 3)][blind];
+  const modifiers = catalog.ranks[(s.coilRank ?? 1)-1].cumulative_modifiers;
+  return Math.ceil(base * modifiers.all_quota_mult * (blind === 2 ? modifiers.boss_quota_mult : 1));
+}
 export function reward(s:Run) {
   const overkill = s.total >= quota(s)*5 ? 2 : s.total >= quota(s)*2 ? 1 : 0;
   return quotas[Math.floor(s.stage / 3)][3] + s.stage % 3 + Math.min(5,Math.floor(s.gold / 5)) + overkill;

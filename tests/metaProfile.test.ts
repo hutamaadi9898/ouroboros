@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readMeta, recordProgress } from '../src/core/metaProfile'
+import { readMeta, recordProgress, unlockedCoil } from '../src/core/metaProfile'
 import { buy, initial, type Run } from '../src/core/runState'
 
 function store() {
@@ -14,6 +14,44 @@ const winner: Run = { ...initial('same'), maxChain: 10, phase: 'won', rolls: 0, 
 const lost: Run = { ...initial('same', 'brd_vipers'), phase: 'lost', rolls: 0, total: 34 }
 
 describe('local meta progression', () => {
+  it('keeps Bronze locked after a loss, then unlocks it on either board without awarding its crown', () => {
+    for (const boardId of ['brd_classic', 'brd_vipers'] as const) {
+      const db = store()
+      expect(unlockedCoil(readMeta(db))).toBe(1)
+      expect(unlockedCoil(recordProgress('lost', lost, 0, db))).toBe(1)
+      const profile = recordProgress('won', { ...winner, boardId }, 0, db)
+      expect(unlockedCoil(readMeta(db))).toBe(2)
+      expect(profile.achievements).not.toContain('Bronze crown')
+    }
+  })
+  it('honors pre-Coil v1 wins without migrating or dropping any old achievement', () => {
+    const db = store()
+    const legacy = {
+      schemaVersion: 1, totalRunsCompleted: 2, wins: 2, bestScore: 17000, bestChain: 12,
+      clearedBoards: ['brd_classic', 'brd_vipers'], completedSessionIds: ['one', 'two'],
+      achievements: ['First circuit', 'Overdrive', 'Five figures', 'Full charge', 'Crown of coils', 'Venom master', 'Double crown', 'Snake charmer']
+    }
+    db.setItem('ouroboros_meta_v1', JSON.stringify(legacy))
+    expect(readMeta(db)).toEqual(legacy)
+    expect(unlockedCoil(readMeta(db))).toBe(2)
+    expect(db.getItem('ouroboros_meta_v1')).toBe(JSON.stringify(legacy))
+    expect(recordProgress('bronze', { ...winner, coilRank: 2 }, 0, db).achievements).toEqual([...legacy.achievements, 'Bronze crown'])
+  })
+  it('awards a persistent Bronze crown only for a Bronze win and deduplicates replayed session IDs', () => {
+    const db = store()
+    recordProgress('copper', winner, 0, db)
+    recordProgress('attempt', { ...lost, coilRank: 2 }, 0, db)
+    expect(readMeta(db).achievements).not.toContain('Bronze crown')
+    const bronze: Run = { ...winner, coilRank: 2 }
+    const earned = recordProgress('bronze', bronze, 0, db)
+    expect(recordProgress('bronze', bronze, 0, db)).toEqual(earned)
+    expect(recordProgress('repeat', bronze, 0, db).wins).toBe(3)
+    db.setItem('ouroboros_meta_v1', '{')
+    const restored = readMeta(db)
+    expect(restored.achievements.filter(a => a === 'Bronze crown')).toHaveLength(1)
+    expect(restored.totalRunsCompleted).toBe(4)
+    expect(unlockedCoil(restored)).toBe(2)
+  })
   it('records the best individual bank and chain before a run ends, without counting a completion', () => {
     const db = store()
     recordProgress('playing', { ...initial('open'), total: 9000, maxChain: 3 }, 820, db)
