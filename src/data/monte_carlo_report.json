@@ -1,0 +1,58 @@
+{
+  "engine_model": {
+    "scoring": "Per-Roll Banking (RoundTotal += floor(RollPoints * RollMult))",
+    "base_walk_pts_per_tile": 3,
+    "base_rolls": 6,
+    "base_nudges_per_round": 2,
+    "link_charge_cap_per_roll": 2,
+    "overdrive_threshold_links": 10,
+    "default_chain_cap": 12
+  },
+  "benchmarks": {
+    "ante_1_small_0_buys": {
+      "quota": 220,
+      "trials": 5000,
+      "pass_rate_pct": 100.0,
+      "p10": 358,
+      "median": 487,
+      "p90": 736,
+      "zero_score_pct": 0.0
+    },
+    "ante_1_boss_1_loop": {
+      "quota": 500,
+      "trials": 5000,
+      "pass_rate_pct": 81.5,
+      "p10": 402,
+      "median": 1436,
+      "p90": 2484,
+      "zero_score_pct": 0.0
+    },
+    "ante_4_boss_mid_circuit": {
+      "quota": 16000,
+      "trials": 5000,
+      "pass_rate_pct": 83.4,
+      "p10": 7345,
+      "median": 33892,
+      "p90": 74538,
+      "zero_score_pct": 0.0
+    },
+    "ante_6_boss_od_circuit": {
+      "quota": 125000,
+      "trials": 5000,
+      "pass_rate_pct": 70.0,
+      "p10": 51311,
+      "median": 158339,
+      "p90": 213046,
+      "zero_score_pct": 0.0
+    },
+    "ante_8_apex_endgame": {
+      "quota": 1800000,
+      "trials": 5000,
+      "pass_rate_pct": 84.1,
+      "p10": 1640538,
+      "median": 4615649,
+      "p90": 6313274,
+      "zero_score_pct": 0.0
+    }
+  }
+}

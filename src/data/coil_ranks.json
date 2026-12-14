@@ -1,0 +1,106 @@
+[
+  {
+    "rank": 1,
+    "title": "Copper Coil",
+    "cumulative_modifiers": {
+      "boss_quota_mult": 1.0,
+      "all_quota_mult": 1.0,
+      "remove_starter_ladders": 0,
+      "reroll_base_cost": 3,
+      "non_boss_roll_delta": 0,
+      "hazard_tiles_ante3": 0,
+      "ante8_dual_boss": false
+    }
+  },
+  {
+    "rank": 2,
+    "title": "Bronze Coil",
+    "cumulative_modifiers": {
+      "boss_quota_mult": 1.2,
+      "all_quota_mult": 1.0,
+      "remove_starter_ladders": 0,
+      "reroll_base_cost": 3,
+      "non_boss_roll_delta": 0,
+      "hazard_tiles_ante3": 0,
+      "ante8_dual_boss": false
+    }
+  },
+  {
+    "rank": 3,
+    "title": "Iron Coil",
+    "cumulative_modifiers": {
+      "boss_quota_mult": 1.2,
+      "all_quota_mult": 1.0,
+      "remove_starter_ladders": 1,
+      "reroll_base_cost": 3,
+      "non_boss_roll_delta": 0,
+      "hazard_tiles_ante3": 0,
+      "ante8_dual_boss": false
+    }
+  },
+  {
+    "rank": 4,
+    "title": "Silver Coil",
+    "cumulative_modifiers": {
+      "boss_quota_mult": 1.2,
+      "all_quota_mult": 1.0,
+      "remove_starter_ladders": 1,
+      "reroll_base_cost": 4,
+      "non_boss_roll_delta": 0,
+      "hazard_tiles_ante3": 0,
+      "ante8_dual_boss": false
+    }
+  },
+  {
+    "rank": 5,
+    "title": "Venom Coil",
+    "cumulative_modifiers": {
+      "boss_quota_mult": 1.2,
+      "all_quota_mult": 1.0,
+      "remove_starter_ladders": 1,
+      "reroll_base_cost": 4,
+      "non_boss_roll_delta": -1,
+      "hazard_tiles_ante3": 0,
+      "ante8_dual_boss": false
+    }
+  },
+  {
+    "rank": 6,
+    "title": "Obsidian Coil",
+    "cumulative_modifiers": {
+      "boss_quota_mult": 1.2,
+      "all_quota_mult": 1.0,
+      "remove_starter_ladders": 1,
+      "reroll_base_cost": 4,
+      "non_boss_roll_delta": -1,
+      "hazard_tiles_ante3": 2,
+      "ante8_dual_boss": false
+    }
+  },
+  {
+    "rank": 7,
+    "title": "Eclipse Coil",
+    "cumulative_modifiers": {
+      "boss_quota_mult": 1.2,
+      "all_quota_mult": 1.35,
+      "remove_starter_ladders": 1,
+      "reroll_base_cost": 4,
+      "non_boss_roll_delta": -1,
+      "hazard_tiles_ante3": 2,
+      "ante8_dual_boss": false
+    }
+  },
+  {
+    "rank": 8,
+    "title": "Ouroboros Ascendant",
+    "cumulative_modifiers": {
+      "boss_quota_mult": 1.2,
+      "all_quota_mult": 1.35,
+      "remove_starter_ladders": 1,
+      "reroll_base_cost": 4,
+      "non_boss_roll_delta": -1,
+      "hazard_tiles_ante3": 2,
+      "ante8_dual_boss": true
+    }
+  }
+]

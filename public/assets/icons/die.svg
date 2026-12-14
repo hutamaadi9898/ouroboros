@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+<title>Roll</title>
+<path d="M32 3 59 16v32L32 61 5 48V16Z" fill="#9c6329" stroke="#211c24" stroke-width="2"/>
+<path d="M32 3 59 16 32 30 5 16Z" fill="#ffedb3"/>
+<path d="M5 16 32 30v31L5 48Z" fill="#e4a54e"/>
+<path d="M5 16 32 30l27-14M32 30v31" stroke="#53321d" stroke-width="3"/>
+<path d="m32 9 3 5 8 2-8 2-3 5-3-5-8-2 8-2Z" fill="#392832"/>
+<g fill="#372333"><ellipse cx="13" cy="28" rx="3" ry="4"/><ellipse cx="23" cy="46" rx="3" ry="4"/></g>
+<g fill="#fff3c4"><ellipse cx="40" cy="48" rx="3" ry="4"/><ellipse cx="46" cy="38" rx="3" ry="4"/><ellipse cx="52" cy="28" rx="3" ry="4"/></g>
+</svg>

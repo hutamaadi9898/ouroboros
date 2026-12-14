@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+<title>Gold</title>
+<path d="M21 5h22l16 16v23L43 60H21L5 44V21Z" fill="#8d5426"/>
+<path d="M21 3h22l16 16v21L43 56H21L5 40V19Z" fill="#f7c75e"/>
+<path d="M21 3h22l5 5H23L10 21v20l-5-2V19Z" fill="#fff3bb"/>
+<path d="M24 11h16l11 11v15L40 48H24L13 37V22Z" fill="#9b5720"/>
+<path d="m32 13 13 16-13 16-13-16Z" fill="#ffdd74"/>
+<path d="m32 20 7 9-7 9-7-9Z" fill="#503025"/>
+</svg>

@@ -1,0 +1,299 @@
+[
+  {
+    "id": "boss_short_board",
+    "name": "The Short Board",
+    "tier": "Standard",
+    "min_ante": 1,
+    "max_ante": 6,
+    "hook_phase": "on_round_start",
+    "ward_blockable": false,
+    "conflict_ids": [
+      "apex_leviathan",
+      "apex_chronos"
+    ],
+    "params": {
+      "goal_tile": 75
+    },
+    "rule": "Goal Tile moves from 100 down to Tile 75. Landing on or overshooting 75 ends the round immediately.",
+    "counterplay": "Use low-altitude loops (Tiles 1\u201360) or Reverse/Inchworm Dice.",
+    "visual_tell": "Tiles 76\u2013100 fracture and dim with crimson warning stripes."
+  },
+  {
+    "id": "boss_gravity_flip",
+    "name": "The Gravity Flip",
+    "tier": "Standard",
+    "min_ante": 2,
+    "max_ante": 7,
+    "hook_phase": "on_chain_check",
+    "ward_blockable": true,
+    "conflict_ids": [
+      "apex_chaos"
+    ],
+    "params": {
+      "invert_ladders": true
+    },
+    "rule": "All non-Warded Ladders are inverted: bases do nothing; land on a Ladder TOP to slide down it for Points.",
+    "counterplay": "Aim for Ladder tops, protect key bases with Ward Tiles, or pair with Row-Hopper.",
+    "visual_tell": "Ladder chevrons animate downward and tint violet."
+  },
+  {
+    "id": "boss_molting_king",
+    "name": "The Molting King",
+    "tier": "Standard",
+    "min_ante": 2,
+    "max_ante": 7,
+    "hook_phase": "on_roll_end",
+    "ward_blockable": true,
+    "conflict_ids": [
+      "apex_chaos"
+    ],
+    "params": {
+      "snake_shift": 1,
+      "collision_policy": "skip_if_occupied_or_bounds"
+    },
+    "rule": "After every roll, all non-Warded Snakes slither +1 tile forward (both head and tail shift +1; skips shift if target tile is occupied or hits Tile 100).",
+    "counterplay": "Spend Round Nudges or Ward Tiles to anchor key Snake heads.",
+    "visual_tell": "Snakes pulse and shimmer forward with a hiss SFX after each turn."
+  },
+  {
+    "id": "boss_toll_bridge",
+    "name": "The Toll Collector",
+    "tier": "Standard",
+    "min_ante": 1,
+    "max_ante": 5,
+    "hook_phase": "on_climb",
+    "ward_blockable": true,
+    "conflict_ids": [],
+    "params": {
+      "gold_cost": 1,
+      "fallback_pts_mult": 0.5
+    },
+    "rule": "Every Ladder climb costs 1 Gold; if you have 0 Gold, Ladder Points are halved.",
+    "counterplay": "Hold at least 8 Gold entering the Boss or equip Gilded Ladder/Copperhead.",
+    "visual_tell": "Golden padlock icons float over Ladder bases."
+  },
+  {
+    "id": "boss_frozen_rung",
+    "name": "The Frostbite Grid",
+    "tier": "Standard",
+    "min_ante": 1,
+    "max_ante": 6,
+    "hook_phase": "on_roll_end",
+    "ward_blockable": true,
+    "conflict_ids": [
+      "apex_architect"
+    ],
+    "params": {
+      "freeze_turns": 1
+    },
+    "rule": "Any non-Warded Ladder or Snake triggered during a roll freezes for the NEXT 1 roll.",
+    "counterplay": "Build two separate loop paths or place Ward Tiles on your anchor link.",
+    "visual_tell": "Used links encase in frosted cyan crystal until next turn."
+  },
+  {
+    "id": "boss_heavy_dice",
+    "name": "The Lead Cup",
+    "tier": "Standard",
+    "min_ante": 2,
+    "max_ante": 6,
+    "hook_phase": "on_die_value",
+    "ward_blockable": false,
+    "conflict_ids": [],
+    "params": {
+      "positive_delta": -1,
+      "min_positive": 1,
+      "negative_delta": -1
+    },
+    "rule": "All positive dice rolls are reduced by -1 (min 1). Negative rolls become -1 stronger.",
+    "counterplay": "Use Round Nudges (+1) to cancel the penalty, or lean on Sprinter/Calibration Dice.",
+    "visual_tell": "Dice UI turns iron-grey with downward weight arrows."
+  },
+  {
+    "id": "boss_fog_of_war",
+    "name": "The Blind Compass",
+    "tier": "Standard",
+    "min_ante": 3,
+    "max_ante": 7,
+    "hook_phase": "on_ui_preview",
+    "ward_blockable": false,
+    "conflict_ids": [],
+    "params": {
+      "hide_landing_preview": true,
+      "hide_nudge_preview": false
+    },
+    "rule": "Pre-roll hover landing previews and probabilities are hidden until after you roll.",
+    "counterplay": "Use Mental Math + Round Nudges once the rolled number reveals.",
+    "visual_tell": "Hover landing preview highlights are replaced with '?'."
+  },
+  {
+    "id": "boss_short_fuse",
+    "name": "The Hourglass",
+    "tier": "Standard",
+    "min_ante": 2,
+    "max_ante": 7,
+    "hook_phase": "on_round_start",
+    "ward_blockable": false,
+    "conflict_ids": [],
+    "params": {
+      "roll_delta": -2,
+      "quota_mult": 0.85
+    },
+    "rule": "-2 Max Rolls this round (4 base rolls instead of 6), but Quota is reduced by 15%.",
+    "counterplay": "Bumper Rung, Coral Mimic, and Twin-Cast Die restore tempo.",
+    "visual_tell": "Roll counter glows amber with cracking sand particles."
+  },
+  {
+    "id": "boss_parity_lock",
+    "name": "The Odd Tax",
+    "tier": "Standard",
+    "min_ante": 1,
+    "max_ante": 5,
+    "hook_phase": "on_round_start",
+    "ward_blockable": true,
+    "conflict_ids": [],
+    "params": {
+      "disabled_parity_ante_1_3": "even",
+      "disabled_parity_ante_4_plus": "odd"
+    },
+    "rule": "All non-Warded Snakes with EVEN heads are disabled (swaps to ODD heads on Ante 4+).",
+    "counterplay": "Diversify Snake head parity across both odd and even tiles.",
+    "visual_tell": "Disabled snakes turn translucent dashed grey."
+  },
+  {
+    "id": "boss_chain_dampener",
+    "name": "The Dampener",
+    "tier": "Standard",
+    "min_ante": 3,
+    "max_ante": 7,
+    "hook_phase": "on_round_start",
+    "ward_blockable": false,
+    "conflict_ids": [],
+    "params": {
+      "max_chain_cap": 6,
+      "disable_overdrive": true
+    },
+    "rule": "Max chain cap drops from 12 to 6 and Overdrive bonus is disabled for this round.",
+    "counterplay": "Pivot to big single-trigger burst (Skyhook, World Serpent, Glass Asp, Escalator).",
+    "visual_tell": "Chain meter displays a hard steel clamp at 6/6."
+  },
+  {
+    "id": "boss_quicksand",
+    "name": "The Mire",
+    "tier": "Standard",
+    "min_ante": 3,
+    "max_ante": 7,
+    "hook_phase": "on_walk_end",
+    "ward_blockable": false,
+    "conflict_ids": [],
+    "params": {
+      "empty_tile_pts_penalty_ratio": 0.5,
+      "nudge_cost_penalty": 0
+    },
+    "rule": "Ending a dice walk on an empty tile halves your Roll Score for that roll and drains 1 Nudge if available.",
+    "counterplay": "Spend Nudges proactively to guarantee hitting a link on every roll.",
+    "visual_tell": "Unlinked tiles ripple with dark sludge texture."
+  },
+  {
+    "id": "boss_ricochet",
+    "name": "The Mirror Wall",
+    "tier": "Standard",
+    "min_ante": 4,
+    "max_ante": 7,
+    "hook_phase": "on_die_value",
+    "ward_blockable": false,
+    "conflict_ids": [],
+    "params": {
+      "alternate_sign": true
+    },
+    "rule": "Dice rolls alternate direction every turn: Roll 1 forward, Roll 2 backward, Roll 3 forward, etc.",
+    "counterplay": "Use Reverse Die (flips back to forward on even rolls) or place mid-board loops.",
+    "visual_tell": "Board border chevrons flip left/right each turn."
+  },
+  {
+    "id": "apex_leviathan",
+    "name": "APEX: The Ouroboros Sovereign",
+    "tier": "Final Boss (Ante 8)",
+    "min_ante": 8,
+    "max_ante": 8,
+    "hook_phase": "on_slide",
+    "ward_blockable": false,
+    "conflict_ids": [
+      "boss_short_board",
+      "apex_chronos"
+    ],
+    "params": {
+      "goal_drop_per_snake": 2,
+      "min_goal_tile": 55
+    },
+    "rule": "Starts with Goal = Tile 100. Every Snake slide drops the Goal Tile by -2 (min Tile 55). Reaching/overshooting the shrinking Goal ends the round.",
+    "counterplay": "Anchor your main circuit in Tiles 1\u201350 and burst early.",
+    "visual_tell": "A glowing gold serpent coils inward from Tile 100 every time Mult increases."
+  },
+  {
+    "id": "apex_architect",
+    "name": "APEX: The Unmaker",
+    "tier": "Final Boss (Ante 8)",
+    "min_ante": 8,
+    "max_ante": 8,
+    "hook_phase": "on_roll_start",
+    "ward_blockable": true,
+    "conflict_ids": [
+      "boss_frozen_rung"
+    ],
+    "params": {
+      "disable_on_rolls": [
+        3,
+        5
+      ],
+      "target_policy": "highest_score_contributor_non_warded"
+    },
+    "rule": "At the start of Rolls 3 and 5, disables your highest-contributing non-Warded Ladder or Snake for the rest of the round.",
+    "counterplay": "Protect your keystone link with a Ward Tile and build a secondary circuit.",
+    "visual_tell": "A red reticle locks onto your MVP piece 1 turn before disabling it."
+  },
+  {
+    "id": "apex_chronos",
+    "name": "APEX: The M\u00f6bius Clock",
+    "tier": "Final Boss (Ante 8)",
+    "min_ante": 8,
+    "max_ante": 8,
+    "hook_phase": "on_goal_reach",
+    "ward_blockable": false,
+    "conflict_ids": [
+      "boss_short_board",
+      "apex_leviathan"
+    ],
+    "params": {
+      "wrap_to_tile": 1,
+      "wrap_quota_increase_pct": 15,
+      "wrap_roll_score_mult": 0.5
+    },
+    "rule": "Tile 100 wraps infinitely back to Tile 1 without ending the round, BUT every wrap halves that roll's score and increases Quota by +15%.",
+    "counterplay": "Never wrap past 100\u2014snipe Snakes in rows 7\u20139 to stay below the threshold.",
+    "visual_tell": "Tile 100 turns into a swirling portal linked back to Tile 1."
+  },
+  {
+    "id": "apex_chaos",
+    "name": "APEX: The Shuffled Deck",
+    "tier": "Final Boss (Ante 8)",
+    "min_ante": 8,
+    "max_ante": 8,
+    "hook_phase": "on_round_start",
+    "ward_blockable": true,
+    "conflict_ids": [
+      "boss_gravity_flip",
+      "boss_molting_king"
+    ],
+    "params": {
+      "shift_range": [
+        -2,
+        2
+      ],
+      "free_repairs_before_roll_1": 2,
+      "collision_policy": "preserve_valid_non_overlapping"
+    },
+    "rule": "On round start, all non-Warded Ladders and Snakes retain their spans/drops but shift \u00b12 tiles without overlapping. Grants 2 free Emergency Relocations before Roll 1.",
+    "counterplay": "Use Ward Tiles on core nodes and spend the 2 free repairs to reconnect your loop.",
+    "visual_tell": "Board shakes on round start, followed by a 'REPAIR PHASE (2 MOVES)' banner."
+  }
+]

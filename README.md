@@ -1,3 +1,33 @@
-# Ouroboros
+# OUROBOROS
 
-A browser board-building roguelite based on the Ouroboros v2 product brief.
+A browser roguelite that turns Snakes & Ladders into a scoring circuit. Ladders build points, snakes multiply them, and a well-placed drop can send you back into another climb.
+
+## Play locally
+
+Use Node.js 22 or later.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite. Roll the die, optionally spend a nudge, and bank the whole chain. Beat the blind quota within six rolls. Between blinds, spend gold to place a ladder or snake and shape the next circuit. Press Space to roll, keep a die, or skip a live animation depending on the current phase.
+
+## Verify
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+For browser checks, install Chromium with `npx playwright install chromium` if you don't have a system Chromium. For a production preview, run `npx vite preview` after building.
+
+## Scope
+
+This repository starts with a playable browser slice of the attached v2 specification. The full catalogs, economy targets, and release plan are retained as design inputs; a catalog entry in `src/data/` does not imply that its gameplay is active. No Cloudflare resources, telemetry, or public distribution are configured.
+
+See the [PRD overview](docs/00-prd-overview.md), the [implementation checklist](plan.md), and the [engineering handover](handover.md).
+
+The game’s **Field Codex** is also available at `/codex.html`. It distinguishes the playable content from the full design catalog and includes the original icons and cover art.

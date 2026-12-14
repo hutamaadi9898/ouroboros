@@ -1,0 +1,322 @@
+{
+  "board_totems": [
+    {
+      "id": "tot_cornerstone",
+      "name": "Cornerstone Idol",
+      "rarity": "Common",
+      "cost": 6,
+      "slot": "Board Totem",
+      "trigger": "on_link_score",
+      "params": {
+        "edge_cols": [
+          0,
+          9
+        ],
+        "ladder_pts_mult": 1.3,
+        "snake_mult_add": 0.2
+      },
+      "effect": "Any Ladder or Snake anchored on a board edge tile (Col 1 or Col 10) gives +30% Points or +0.2x Mult."
+    },
+    {
+      "id": "tot_momentum",
+      "name": "Kinetic Flywheel",
+      "rarity": "Common",
+      "cost": 6,
+      "slot": "Board Totem",
+      "trigger": "on_walk_step",
+      "params": {
+        "bonus_pts_low": 4,
+        "bonus_pts_row6_plus": 8
+      },
+      "effect": "Every tile walked adds +4 extra Roll Points (+8 on Row 6+)."
+    },
+    {
+      "id": "tot_spare_cup",
+      "name": "Velvet Dice Cup",
+      "rarity": "Common",
+      "cost": 6,
+      "slot": "Board Totem",
+      "trigger": "passive",
+      "params": {
+        "extra_dice_slots": 1
+      },
+      "effect": "+1 Dice Bag equip slot (carry 4 dice instead of 3)."
+    },
+    {
+      "id": "tot_interest",
+      "name": "Compound Ledger",
+      "rarity": "Common",
+      "cost": 7,
+      "slot": "Board Totem",
+      "trigger": "on_round_clear",
+      "params": {
+        "interest_cap": 10
+      },
+      "effect": "Raises shop Interest cap from 5 Gold (at 25g) to 10 Gold (at 50g)."
+    },
+    {
+      "id": "tot_shortcut",
+      "name": "Rung Wax",
+      "rarity": "Common",
+      "cost": 5,
+      "slot": "Board Totem",
+      "trigger": "on_climb",
+      "params": {
+        "extra_rate": 2
+      },
+      "effect": "All Ladders gain +2 base Points per tile climbed."
+    },
+    {
+      "id": "tot_fang_polish",
+      "name": "Venom Gland",
+      "rarity": "Common",
+      "cost": 6,
+      "slot": "Board Totem",
+      "trigger": "on_slide",
+      "params": {
+        "extra_mult": 0.15
+      },
+      "effect": "All Snakes gain +0.15x Mult."
+    },
+    {
+      "id": "tot_overclock",
+      "name": "Perpetual Gearbox",
+      "rarity": "Uncommon",
+      "cost": 8,
+      "slot": "Board Totem",
+      "trigger": "on_overdrive",
+      "params": {
+        "threshold_override": 8,
+        "overdrive_mult_override": 2.5
+      },
+      "effect": "Overdrive triggers at 8 chain links instead of 10, and grants \u00d72.5 Mult instead of \u00d72.0."
+    },
+    {
+      "id": "tot_architect",
+      "name": "Surveyor's Compass",
+      "rarity": "Uncommon",
+      "cost": 8,
+      "slot": "Board Totem",
+      "trigger": "on_shop_phase",
+      "params": {
+        "free_relocations": 1
+      },
+      "effect": "During every Shop phase, freely move 1 existing Ladder or Snake anywhere on the board."
+    },
+    {
+      "id": "tot_nudge_pack",
+      "name": "Brass Calipers",
+      "rarity": "Uncommon",
+      "cost": 7,
+      "slot": "Board Totem",
+      "trigger": "on_round_start",
+      "params": {
+        "extra_nudges": 2
+      },
+      "effect": "+2 extra Round Nudges every round (4 total instead of 2)."
+    },
+    {
+      "id": "tot_double_dip",
+      "name": "Twin Echo Bell",
+      "rarity": "Uncommon",
+      "cost": 9,
+      "slot": "Board Totem",
+      "trigger": "on_link_score",
+      "params": {
+        "roll_index": 1,
+        "retrigger_count": 1
+      },
+      "effect": "Your FIRST roll of every round triggers all Ladders and Snakes twice for scoring."
+    },
+    {
+      "id": "tot_row_master",
+      "name": "Horizon Prism",
+      "rarity": "Uncommon",
+      "cost": 8,
+      "slot": "Board Totem",
+      "trigger": "on_chain_link",
+      "params": {
+        "mult_per_row_crossed": 0.15
+      },
+      "effect": "Crossing row boundaries during a chain adds +0.15x Roll Mult per row crossed."
+    },
+    {
+      "id": "tot_tile100",
+      "name": "Summit Crown",
+      "rarity": "Rare",
+      "cost": 10,
+      "slot": "Board Totem",
+      "trigger": "on_goal_reach",
+      "params": {
+        "prevent_round_end": true,
+        "bonus_mult": 2.0,
+        "warp_to": 1,
+        "max_per_round": 2
+      },
+      "effect": "Reaching Tile 100 no longer ends the round early (up to 2\u00d7/round); grants \u00d72.0 Roll Mult and warps you back to Tile 1."
+    },
+    {
+      "id": "tot_dice_smith",
+      "name": "Pips Anvil",
+      "rarity": "Rare",
+      "cost": 10,
+      "slot": "Board Totem",
+      "trigger": "on_shop_phase",
+      "params": {
+        "face_edits_per_shop": 1,
+        "min_face": -6,
+        "max_face": 15
+      },
+      "effect": "Each Shop phase, permanently add +1 or -1 to any single face on one of your Dice."
+    },
+    {
+      "id": "tot_synergy",
+      "name": "Twin Serpents Seal",
+      "rarity": "Rare",
+      "cost": 11,
+      "slot": "Board Totem",
+      "trigger": "on_slide",
+      "params": {
+        "condition": "prev_link_was_snake",
+        "extra_rolls": 1,
+        "max_per_round": 2
+      },
+      "effect": "Chaining Snake \u2192 Snake directly without a Ladder in between grants +1 Extra Roll (max 2/round)."
+    },
+    {
+      "id": "tot_glyph_amp",
+      "name": "Runic Chisel",
+      "rarity": "Rare",
+      "cost": 10,
+      "slot": "Board Totem",
+      "trigger": "on_glyph_trigger",
+      "params": {
+        "retrigger_count": 1
+      },
+      "effect": "All Tile Glyphs trigger twice when stepped on or passed over."
+    },
+    {
+      "id": "tot_infinity_engine",
+      "name": "Ouroboros Heart",
+      "rarity": "Mythic",
+      "cost": 15,
+      "slot": "Board Totem",
+      "trigger": "passive",
+      "params": {
+        "chain_cap_override": 20,
+        "extra_link_charges": 1,
+        "per_link_mult_above_10": 1.15
+      },
+      "effect": "Raises Chain Cap to 20 and Link Charges to 3/roll. Every link beyond 10 multiplies Roll Score by \u00d71.15 per link."
+    }
+  ],
+  "tile_glyphs": [
+    {
+      "id": "gly_gold",
+      "name": "Mint Glyph",
+      "cost": 3,
+      "trigger": "on_step_or_pass",
+      "params": {
+        "gold": 2,
+        "max_per_round": 1
+      },
+      "effect": "Landing on or passing this tile grants +2 Gold (once per round)."
+    },
+    {
+      "id": "gly_boost",
+      "name": "Spring Pad",
+      "cost": 3,
+      "trigger": "on_walk_end",
+      "params": {
+        "push_tiles": 3
+      },
+      "effect": "Ending a walk on this tile launches you +3 tiles forward automatically."
+    },
+    {
+      "id": "gly_anchor",
+      "name": "Brake Tile",
+      "cost": 4,
+      "trigger": "on_walk_step",
+      "params": {
+        "stop_walk": true,
+        "toggleable": true
+      },
+      "effect": "Token ALWAYS stops on this tile even if your roll would pass over it (toggleable before rolling)."
+    },
+    {
+      "id": "gly_mult",
+      "name": "Prism Tile",
+      "cost": 4,
+      "trigger": "on_link_start_or_land",
+      "params": {
+        "add_mult": 0.4
+      },
+      "effect": "Landing on or starting a link from this tile adds +0.4x Roll Mult."
+    },
+    {
+      "id": "gly_pts",
+      "name": "Quarry Tile",
+      "cost": 3,
+      "trigger": "on_step_or_chain",
+      "params": {
+        "flat_pts": 40
+      },
+      "effect": "Adds +40 flat Roll Points whenever stepped on during a walk or chain."
+    },
+    {
+      "id": "gly_roll",
+      "name": "Chrono Tile",
+      "cost": 5,
+      "trigger": "on_walk_end",
+      "params": {
+        "extra_rolls": 1,
+        "max_per_round": 1
+      },
+      "effect": "Grants +1 Extra Roll when landed on directly (once per round)."
+    },
+    {
+      "id": "gly_portal",
+      "name": "Warp Pair",
+      "cost": 6,
+      "trigger": "on_chain_check",
+      "params": {
+        "paired_tiles": 2,
+        "consumes_chain_link": false,
+        "max_per_roll": 1
+      },
+      "effect": "Placed as two linked tiles; landing on A teleports to B without consuming a chain link (max 1 warp/roll)."
+    },
+    {
+      "id": "gly_mirror",
+      "name": "Clone Glyph",
+      "cost": 5,
+      "trigger": "on_link_score",
+      "params": {
+        "retrigger_scoring": 1
+      },
+      "effect": "Any Ladder base or Snake head anchored on this tile scores twice when triggered."
+    },
+    {
+      "id": "gly_shield",
+      "name": "Ward Tile",
+      "cost": 4,
+      "trigger": "passive",
+      "params": {
+        "boss_immune": true,
+        "shatter_immune": true
+      },
+      "effect": "Protects any Ladder or Snake anchored on this tile from Boss disabling, freezing, flipping, shifting, or Glass shattering."
+    },
+    {
+      "id": "gly_overdrive",
+      "name": "Catalyst Tile",
+      "cost": 5,
+      "trigger": "on_step_or_chain",
+      "params": {
+        "bonus_chain_links": 2,
+        "max_per_roll": 2
+      },
+      "effect": "Landing here counts as +2 Chain Links toward Overdrive (max 2 triggers/roll)."
+    }
+  ]
+}

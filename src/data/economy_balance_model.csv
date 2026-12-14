@@ -1,0 +1,9 @@
+Item_Category,Common_Cost,Uncommon_Cost,Rare_Cost,Mythic_Cost,Sell_Refund_Pct,Shop_Slots_Per_Visit
+Ladder,4,6,8,12,50,2 Shared Board Slots
+Snake,4,7,9,13,50,2 Shared Board Slots
+Die,5,7,9,14,50,1 Dedicated Dice Slot
+Board Totem (Relic),6,8,10,15,50,1 Dedicated Totem Slot
+Tile Glyph,3,4,5,6,0,2 Glyph Pack Slots
+Relocation Voucher,3,-,-,-,0,Always Available (1/shop)
+Remove Piece Service,4,-,-,-,0,Always Available (scales +1g/use)
+Shop Reroll,3,-,-,-,0,Unlimited (+1g per reroll in same shop)

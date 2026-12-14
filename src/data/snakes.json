@@ -1,0 +1,427 @@
+[
+  {
+    "id": "snk_garden",
+    "name": "Garden Adder",
+    "rarity": "Common",
+    "cost": 4,
+    "min_drop": 8,
+    "max_drop": 30,
+    "mult": 1.5,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "base_mult",
+    "params": {
+      "mult": 1.5
+    },
+    "stacking": "multiplicative",
+    "effect": "Clean \u00d71.5 Mult on slide. Bread-and-butter loop closer.",
+    "synergy": [
+      "Core",
+      "Loop"
+    ],
+    "edge_cases": "Head cannot be Tile 100; tail cannot be Tile 1."
+  },
+  {
+    "id": "snk_nudge",
+    "name": "Nudge Viper",
+    "rarity": "Common",
+    "cost": 5,
+    "min_drop": 5,
+    "max_drop": 18,
+    "mult": 1.4,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "tail_offset",
+    "params": {
+      "mult": 1.4,
+      "offset": 1
+    },
+    "stacking": "multiplicative",
+    "effect": "\u00d71.4 Mult, then automatically nudges your token +1 tile forward from the tail.",
+    "synergy": [
+      "Precision",
+      "Chain"
+    ],
+    "edge_cases": "Clamped at goalTile-1 unless Gravity Flip; +1 nudge CAN trigger a Ladder or Snake on tail+1."
+  },
+  {
+    "id": "snk_python",
+    "name": "Shedding Python",
+    "rarity": "Common",
+    "cost": 5,
+    "min_drop": 12,
+    "max_drop": 35,
+    "mult": 1.35,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "spawn_scales",
+    "params": {
+      "mult": 1.35,
+      "scale_count": 4,
+      "scale_pts": 20,
+      "max_scales_on_board": 12
+    },
+    "stacking": "capped_board_tokens",
+    "effect": "\u00d71.35 Mult and drops +20 Point 'Scale' tokens on 4 seeded tiles between head and tail for this round.",
+    "synergy": [
+      "Tile-Bonus",
+      "Walk"
+    ],
+    "edge_cases": "Stepping on a Scale consumes it (+20 Roll Points). Max 12 active Scales on board."
+  },
+  {
+    "id": "snk_rattler",
+    "name": "Rattlesnake",
+    "rarity": "Common",
+    "cost": 5,
+    "min_drop": 10,
+    "max_drop": 28,
+    "mult": 1.25,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "chain_scaled_mult",
+    "params": {
+      "mult": 1.25,
+      "bonus_per_chain_link": 0.12
+    },
+    "stacking": "multiplicative",
+    "effect": "Base \u00d71.25 Mult, plus +0.12x for each link already completed earlier in this roll.",
+    "synergy": [
+      "Chain",
+      "Loop"
+    ],
+    "edge_cases": "Chain count includes ladders and snakes prior to this slide."
+  },
+  {
+    "id": "snk_backstep",
+    "name": "Sidewinder",
+    "rarity": "Common",
+    "cost": 5,
+    "min_drop": 6,
+    "max_drop": 20,
+    "mult": 1.4,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "tail_offset",
+    "params": {
+      "mult": 1.4,
+      "offset": -1
+    },
+    "stacking": "multiplicative",
+    "effect": "\u00d71.4 Mult, then nudges your token -1 tile backward from the tail.",
+    "synergy": [
+      "Precision",
+      "Chain"
+    ],
+    "edge_cases": "Clamped at Tile 1; triggers links on tail-1."
+  },
+  {
+    "id": "snk_miser",
+    "name": "Copperhead",
+    "rarity": "Common",
+    "cost": 4,
+    "min_drop": 10,
+    "max_drop": 30,
+    "mult": 1.35,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "grant_gold",
+    "params": {
+      "mult": 1.35,
+      "gold": 3,
+      "max_triggers_per_round": 1
+    },
+    "stacking": "once_per_round_per_instance",
+    "effect": "\u00d71.35 Mult and awards +3 Gold on the first slide each round.",
+    "synergy": [
+      "Economy"
+    ],
+    "edge_cases": "Gold triggers once per round per Copperhead."
+  },
+  {
+    "id": "snk_cobra",
+    "name": "Venom Cobra",
+    "rarity": "Uncommon",
+    "cost": 7,
+    "min_drop": 10,
+    "max_drop": 35,
+    "mult": 1.5,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "permanent_mult_scaling",
+    "params": {
+      "mult": 1.5,
+      "mult_gain_per_slide": 0.1,
+      "standard_cap": 3.5
+    },
+    "stacking": "multiplicative_persistent",
+    "effect": "\u00d71.5 Mult. Permanently increases its own multiplier by +0.1x every time you ride it (cap \u00d73.5 in Standard; uncapped in Endless).",
+    "synergy": [
+      "Scaling",
+      "Loop"
+    ],
+    "edge_cases": "Scaling triggers once per slide (max +0.2x per roll with default 2 charges)."
+  },
+  {
+    "id": "snk_ouroboros",
+    "name": "Ouroboros Coil",
+    "rarity": "Uncommon",
+    "cost": 8,
+    "min_drop": 0,
+    "max_drop": 0,
+    "mult": 1.0,
+    "mult_type": "Special",
+    "trigger": "on_slide",
+    "effect_type": "turn_start_warp",
+    "params": {
+      "points_mult": 2.0,
+      "max_triggers_per_roll": 1
+    },
+    "stacking": "once_per_roll",
+    "effect": "Occupies a single tile (head == tail). Teleports you back to your turn-start tile and doubles all Roll Points gained so far.",
+    "synergy": [
+      "Loop",
+      "Burst"
+    ],
+    "edge_cases": "Max 1 trigger per roll to prevent zero-movement stalls; counts as 1 Snake chain link."
+  },
+  {
+    "id": "snk_boa",
+    "name": "Constrictor Boa",
+    "rarity": "Uncommon",
+    "cost": 7,
+    "min_drop": 20,
+    "max_drop": 50,
+    "mult": 1.2,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "drop_scaled_mult",
+    "params": {
+      "base_mult": 1.2,
+      "mult_per_10_tiles": 0.15,
+      "flat_pts_if_drop_40": 100
+    },
+    "stacking": "multiplicative",
+    "effect": "Base \u00d71.2 Mult plus +0.15x per 10 tiles dropped (40-tile drop = \u00d71.80 Mult + 100 flat Points).",
+    "synergy": [
+      "Deep-Drop",
+      "Tall"
+    ],
+    "edge_cases": "Uses floor((from - to) / 10) for scaling steps; requires min_drop >= 20 at placement."
+  },
+  {
+    "id": "snk_mimic",
+    "name": "Coral Mimic",
+    "rarity": "Uncommon",
+    "cost": 7,
+    "min_drop": 8,
+    "max_drop": 25,
+    "mult": 1.4,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "conditional_extra_roll",
+    "params": {
+      "mult": 1.4,
+      "condition": "entered_from_ladder_top",
+      "extra_rolls": 1,
+      "max_triggers_per_round": 1
+    },
+    "stacking": "once_per_round_per_instance",
+    "effect": "\u00d71.4 Mult. If entered directly from a Ladder top, immediately grants +1 Extra Roll (once per round).",
+    "synergy": [
+      "Chain",
+      "Extra-Roll"
+    ],
+    "edge_cases": "Must be directly preceded by a Ladder in the same roll."
+  },
+  {
+    "id": "snk_magnet",
+    "name": "Hypno Basilisk",
+    "rarity": "Uncommon",
+    "cost": 6,
+    "min_drop": 10,
+    "max_drop": 30,
+    "mult": 1.5,
+    "mult_type": "xMult",
+    "trigger": "on_walk_end",
+    "effect_type": "magnetic_pull",
+    "params": {
+      "mult": 1.5,
+      "pull_radius": 1,
+      "priority": 3
+    },
+    "stacking": "priority_ordered",
+    "effect": "Pulls your token onto its head if a dice walk stops 1 tile before or after it on an empty tile.",
+    "synergy": [
+      "Consistency",
+      "RNG-Fix"
+    ],
+    "edge_cases": "Priority: Direct link > Magnet Rail > Hypno Basilisk; tie between two Basilisks resolves to higher tile index."
+  },
+  {
+    "id": "snk_hydra",
+    "name": "Twin-Head Hydra",
+    "rarity": "Rare",
+    "cost": 9,
+    "min_drop": 12,
+    "max_drop": 35,
+    "mult": 1.75,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "dual_head_escalate",
+    "params": {
+      "head_count": 2,
+      "first_head_mult": 1.75,
+      "both_heads_same_round_mult": 2.4
+    },
+    "stacking": "multiplicative",
+    "effect": "Places 2 heads feeding into 1 shared tail. Either head gives \u00d71.75 Mult; riding the second distinct head in the same round gives \u00d72.4 Mult.",
+    "synergy": [
+      "Consistency",
+      "Branching"
+    ],
+    "edge_cases": "Each head tracks its own Link Charge (2 each). Both heads must satisfy min_drop >= 12 above shared tail."
+  },
+  {
+    "id": "snk_glass",
+    "name": "Glass Asp",
+    "rarity": "Rare",
+    "cost": 8,
+    "min_drop": 10,
+    "max_drop": 30,
+    "mult": 2.5,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "shatter_risk",
+    "params": {
+      "mult": 2.5,
+      "shatter_chance": 0.25
+    },
+    "stacking": "multiplicative",
+    "effect": "Massive \u00d72.5 Mult, with a 25% seeded chance to shatter after sliding (removed from board).",
+    "synergy": [
+      "Risk-Reward",
+      "Burst"
+    ],
+    "edge_cases": "Shatter check rolls on rng.stream('events') AFTER multiplier applies; Ward Tile prevents shattering."
+  },
+  {
+    "id": "snk_phantom",
+    "name": "Phase Wyrm",
+    "rarity": "Rare",
+    "cost": 9,
+    "min_drop": 10,
+    "max_drop": 30,
+    "mult": 1.6,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "grant_phased_buff",
+    "params": {
+      "mult": 1.6,
+      "skip_charges": 1
+    },
+    "stacking": "non_stacking_buff",
+    "effect": "\u00d71.6 Mult. Grants 'Phased' for your next roll: you may choose to IGNORE any single Snake or Ladder you land on.",
+    "synergy": [
+      "Control",
+      "Boss-Counter"
+    ],
+    "edge_cases": "Phased prompt appears only when landing on a link; expires at end of next roll."
+  },
+  {
+    "id": "snk_banker",
+    "name": "Gilded Mamba",
+    "rarity": "Rare",
+    "cost": 9,
+    "min_drop": 12,
+    "max_drop": 32,
+    "mult": 1.5,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "shop_spend_mult",
+    "params": {
+      "mult": 1.5,
+      "bonus_per_gold_spent": 0.04,
+      "max_bonus": 1.5
+    },
+    "stacking": "multiplicative",
+    "effect": "\u00d71.5 Mult, plus +0.04x per Gold spent in the previous shop (cap +1.5x).",
+    "synergy": [
+      "Economy",
+      "Scaling"
+    ],
+    "edge_cases": "Tracks Gold spent during the most recent shop visit only."
+  },
+  {
+    "id": "snk_jormungandr",
+    "name": "World Serpent",
+    "rarity": "Mythic",
+    "cost": 14,
+    "min_drop": 40,
+    "max_drop": 88,
+    "mult": 2.8,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "retrigger_roll_ladders",
+    "params": {
+      "mult": 2.8,
+      "retrigger_movement": false
+    },
+    "stacking": "multiplicative",
+    "effect": "Must span >= 40 tiles. Grants \u00d72.8 Mult and re-scores EVERY Ladder climbed earlier in this roll (points only).",
+    "synergy": [
+      "Tall",
+      "Endgame",
+      "Combo"
+    ],
+    "edge_cases": "Re-scored ladders do not consume Link Charges or move the token."
+  },
+  {
+    "id": "snk_alchemy",
+    "name": "Quicksilver Leviathan",
+    "rarity": "Mythic",
+    "cost": 13,
+    "min_drop": 10,
+    "max_drop": 35,
+    "mult": 1.8,
+    "mult_type": "xMult",
+    "trigger": "on_slide",
+    "effect_type": "buff_next_ladder_rate",
+    "params": {
+      "mult": 1.8,
+      "rate_per_chain_link": 1,
+      "max_triggers_per_round": 1
+    },
+    "stacking": "persistent_ladder_buff",
+    "effect": "\u00d71.8 Mult. Once per round, permanently adds +1 base Points/tile per current chain link to the next Ladder you climb.",
+    "synergy": [
+      "Loop",
+      "Scaling"
+    ],
+    "edge_cases": "Persists on that specific Ladder instance for the rest of the run."
+  },
+  {
+    "id": "snk_infinity",
+    "name": "M\u00f6bius Fang",
+    "rarity": "Mythic",
+    "cost": 14,
+    "min_drop": 10,
+    "max_drop": 30,
+    "mult": 2.0,
+    "mult_type": "xMult",
+    "trigger": "on_overdrive",
+    "effect_type": "double_overdrive",
+    "params": {
+      "mult": 2.0,
+      "overdrive_extra_mult": 2.0
+    },
+    "stacking": "multiplicative",
+    "effect": "\u00d72.0 Mult. If ridden in a roll that hits Overdrive (10+ links), fires a second \u00d72.0 Overdrive detonation (total \u00d74.0).",
+    "synergy": [
+      "Infinite-Loop",
+      "Overdrive",
+      "Endgame"
+    ],
+    "edge_cases": "Max 1 M\u00f6bius detonation per roll even if ridden twice."
+  }
+]

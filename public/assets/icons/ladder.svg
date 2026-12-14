@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+<title>Ladder</title>
+<path d="M16 55 20 10l12-6 12 6 4 45Z" fill="#0a2630"/>
+<path d="M19 51V15m26 36V15M20 23h24M20 34h24M20 45h24" stroke="#22d3ee" stroke-width="5" stroke-linecap="square"/>
+<path d="M10 20V12L32 1l22 11v8L32 9Z" fill="#a8fff7"/>
+<path d="m27 49 10 0v11H27Z" fill="#0a2630" stroke="#87f7fd" stroke-width="4"/>
+<path d="M13 49h11v10H13Zm27 0h11v10H40Z" fill="#22d3ee"/>
+</svg>

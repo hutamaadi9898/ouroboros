@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1017">
+<title>Field Codex · Ouroboros</title>
+<link rel="icon" type="image/svg+xml" href="./assets/icons/emblem.svg">
+</head>
+<body>
+<main>
+<header class="hero">
+<a class="return" href="./">← Back to the board</a>
+<p class="kicker">OUROBOROS · FIELD MANUAL</p>
+<h1>Field Codex</h1>
+<p>Read the pieces, see what’s playable, and plan the next circuit.</p>
+</header>
+<section aria-label="Find catalog entries" class="controls">
+<label>Search <input id="query" type="search" placeholder="e.g. ladder, gravity, glyph"></label>
+<label>Category <select id="category"></select></label>
+<label class="filter"><input type="checkbox" id="playable"> Playable now</label>
+</section>
+<p class="result" id="result" role="status"></p>
+<section aria-label="Catalog entries" id="cards" class="cards"></section>
+</main>
+<script type="module" src="/src/codex.ts"></script>
+</body>
+</html>

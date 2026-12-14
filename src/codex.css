@@ -1,0 +1,10 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101119;color:#f4ecd9;accent-color:#efc57b}
+*{box-sizing:border-box}body{margin:0}main{max-width:1110px;margin:auto;padding:20px clamp(16px,4vw,36px) 50px}
+.hero{min-height:240px;border:1px solid #453c30;border-radius:18px;background:linear-gradient(90deg,#101119 25%,#101119c7 56%,#10111920),url('/assets/ouroboros-key-art.webp') right 45%/cover;display:flex;flex-direction:column;justify-content:end;padding:24px}
+.hero h1{font:700 clamp(40px,8vw,80px)/1.02 Georgia,serif;margin:5px 0}.hero p{max-width:45ch;margin:5px 0}.hero .kicker,.meta{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#efc57b}.return{margin:auto 0 35px;color:#eedbae;font-weight:700;width:fit-content}
+.controls{display:flex;gap:14px;align-items:end;margin:24px 0 10px;flex-wrap:wrap}.controls label{display:grid;gap:4px}.controls label:first-child{flex:1 1 250px}.controls .filter{display:flex;align-items:center;min-height:42px}
+input,select{font:inherit;color:inherit;border:1px solid #76664d;background:#191c24;border-radius:6px}input[type=search],select{padding:9px 10px;min-height:42px}.filter input{width:1.2em;height:1.2em}
+.result,.description,.tip{color:#d1c9b9}.result{margin:10px 0 16px}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
+.card{padding:16px;border:1px solid #413b35;border-radius:12px;background:#191c24;display:flex;flex-direction:column;min-width:0}.card-head{display:flex;align-items:center;gap:10px}.icon{flex:none}.card h2{margin:0;font:700 23px/1.05 Georgia,serif}.meta{margin:0 0 4px}
+.description,.tip{line-height:1.5}.tip{margin-bottom:12px}.tip summary{cursor:pointer;color:#efc57b}.stats{display:flex;gap:9px;align-items:center;margin-top:auto}.pill{padding:4px 7px;border-radius:5px;background:#34353d;color:#f2e6cb;font-size:12px}.live{background:#173b35;color:#a8f2dc}.price{color:#efc57b;font-size:13px}
+:focus-visible{outline:3px solid #86eed8;outline-offset:3px}

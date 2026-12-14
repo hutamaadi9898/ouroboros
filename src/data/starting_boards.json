@@ -1,0 +1,257 @@
+[
+  {
+    "id": "brd_classic",
+    "name": "Classic 10\u00d710",
+    "grid_size": 10,
+    "goal_tile": 100,
+    "base_rolls": 6,
+    "base_nudges": 2,
+    "start_gold": 0,
+    "unlock": "default",
+    "ladders": [
+      [
+        3,
+        21,
+        "lad_wooden"
+      ],
+      [
+        6,
+        25,
+        "lad_wooden"
+      ],
+      [
+        9,
+        28,
+        "lad_wooden"
+      ],
+      [
+        14,
+        38,
+        "lad_wooden"
+      ],
+      [
+        31,
+        58,
+        "lad_wooden"
+      ]
+    ],
+    "snakes": [
+      [
+        21,
+        9,
+        "snk_garden"
+      ],
+      [
+        25,
+        14,
+        "snk_garden"
+      ],
+      [
+        42,
+        19,
+        "snk_garden"
+      ],
+      [
+        62,
+        31,
+        "snk_garden"
+      ]
+    ],
+    "dice": [
+      "die_standard"
+    ],
+    "quota_mult": 1.0
+  },
+  {
+    "id": "brd_vipers",
+    "name": "Pit of Vipers",
+    "grid_size": 10,
+    "goal_tile": 100,
+    "base_rolls": 6,
+    "base_nudges": 2,
+    "start_gold": 0,
+    "unlock": "trigger_overdrive",
+    "ladders": [
+      [
+        4,
+        26,
+        "lad_wooden"
+      ],
+      [
+        16,
+        44,
+        "lad_wooden"
+      ]
+    ],
+    "snakes": [
+      [
+        26,
+        10,
+        "snk_garden"
+      ],
+      [
+        32,
+        16,
+        "snk_garden"
+      ],
+      [
+        44,
+        22,
+        "snk_garden"
+      ],
+      [
+        54,
+        28,
+        "snk_garden"
+      ],
+      [
+        68,
+        36,
+        "snk_garden"
+      ],
+      [
+        84,
+        48,
+        "snk_garden"
+      ]
+    ],
+    "dice": [
+      "die_standard",
+      "die_evens"
+    ],
+    "quota_mult": 1.0
+  },
+  {
+    "id": "brd_skyscraper",
+    "name": "Skyscraper",
+    "grid_size": 10,
+    "goal_tile": 100,
+    "base_rolls": 6,
+    "base_nudges": 2,
+    "start_gold": 0,
+    "unlock": "single_roll_50k",
+    "ladders": [
+      [
+        5,
+        50,
+        "lad_express"
+      ],
+      [
+        18,
+        68,
+        "lad_express"
+      ]
+    ],
+    "snakes": [
+      [
+        50,
+        18,
+        "snk_boa"
+      ],
+      [
+        68,
+        24,
+        "snk_boa"
+      ]
+    ],
+    "dice": [
+      "die_standard",
+      "die_vault"
+    ],
+    "quota_mult": 1.1
+  },
+  {
+    "id": "brd_pocket8",
+    "name": "Pocket 8\u00d78 (Sprint)",
+    "grid_size": 8,
+    "goal_tile": 64,
+    "base_rolls": 5,
+    "base_nudges": 2,
+    "start_gold": 2,
+    "unlock": "clear_ante_8_classic",
+    "ladders": [
+      [
+        3,
+        18,
+        "lad_wooden"
+      ],
+      [
+        7,
+        24,
+        "lad_wooden"
+      ],
+      [
+        14,
+        34,
+        "lad_wooden"
+      ],
+      [
+        26,
+        48,
+        "lad_wooden"
+      ]
+    ],
+    "snakes": [
+      [
+        18,
+        7,
+        "snk_garden"
+      ],
+      [
+        24,
+        14,
+        "snk_garden"
+      ],
+      [
+        38,
+        16,
+        "snk_garden"
+      ],
+      [
+        52,
+        26,
+        "snk_garden"
+      ]
+    ],
+    "dice": [
+      "die_standard"
+    ],
+    "quota_mult": 0.85
+  },
+  {
+    "id": "brd_artisan",
+    "name": "Artisan's Blueprint",
+    "grid_size": 10,
+    "goal_tile": 100,
+    "base_rolls": 6,
+    "base_nudges": 3,
+    "start_gold": 22,
+    "unlock": "place_25_custom_links",
+    "ladders": [],
+    "snakes": [],
+    "dice": [
+      "die_standard"
+    ],
+    "quota_mult": 1.0,
+    "turn_zero_shop": true
+  },
+  {
+    "id": "brd_chaos",
+    "name": "Chaos Seed",
+    "grid_size": 10,
+    "goal_tile": 100,
+    "base_rolls": 6,
+    "base_nudges": 2,
+    "start_gold": 4,
+    "unlock": "win_coil_rank_3",
+    "ladders": "procedural_4",
+    "snakes": "procedural_4",
+    "dice": [
+      "die_standard",
+      "die_chaos"
+    ],
+    "allow_duplicates": true,
+    "random_glyphs": 5,
+    "quota_mult": 1.05
+  }
+]

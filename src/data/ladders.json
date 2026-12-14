@@ -1,0 +1,408 @@
+[
+  {
+    "id": "lad_wooden",
+    "name": "Cedar Rung",
+    "rarity": "Common",
+    "cost": 4,
+    "min_span": 8,
+    "max_span": 30,
+    "base_rate": 5,
+    "trigger": "on_climb",
+    "effect_type": "base_points",
+    "params": {
+      "rate": 5
+    },
+    "stacking": "additive",
+    "effect": "+5 Points per tile climbed. Clean starter point generator.",
+    "synergy": [
+      "Core",
+      "Tall"
+    ],
+    "edge_cases": "Cannot start on Tile 1 or end on Tile 100."
+  },
+  {
+    "id": "lad_escalator",
+    "name": "Escalator",
+    "rarity": "Common",
+    "cost": 5,
+    "min_span": 8,
+    "max_span": 25,
+    "base_rate": 4,
+    "trigger": "on_climb",
+    "effect_type": "permanent_flat_scaling",
+    "params": {
+      "rate": 4,
+      "flat_gain_per_climb": 20,
+      "max_bonus": 1000
+    },
+    "stacking": "additive_persistent",
+    "effect": "Permanently gains +20 flat Points every time you climb it during the run (cap +1,000 in Standard; uncapped in Endless).",
+    "synergy": [
+      "Loop",
+      "Scaling"
+    ],
+    "edge_cases": "Bonus persists across rounds and Antes; resets only on new run."
+  },
+  {
+    "id": "lad_tax",
+    "name": "Gilded Ladder",
+    "rarity": "Common",
+    "cost": 5,
+    "min_span": 10,
+    "max_span": 35,
+    "base_rate": 3,
+    "trigger": "on_climb",
+    "effect_type": "gold_per_row",
+    "params": {
+      "rate": 3,
+      "gold_per_row": 2,
+      "max_gold_per_climb": 6,
+      "max_triggers_per_round": 2
+    },
+    "stacking": "capped_per_round",
+    "effect": "Awards +2 Gold for every board row ascended (max +6 Gold per climb, up to 2 times per round).",
+    "synergy": [
+      "Economy"
+    ],
+    "edge_cases": "Row delta = abs(row(to) - row(from))."
+  },
+  {
+    "id": "lad_stepstool",
+    "name": "Stepstool",
+    "rarity": "Common",
+    "cost": 3,
+    "min_span": 2,
+    "max_span": 9,
+    "base_rate": 12,
+    "trigger": "on_climb",
+    "effect_type": "base_points",
+    "params": {
+      "rate": 12
+    },
+    "stacking": "additive",
+    "effect": "Short precision ladder with high per-tile value (+12 Points/tile). Ideal for bridging into Snake heads.",
+    "synergy": [
+      "Precision",
+      "Loop"
+    ],
+    "edge_cases": "Allows same-row climbs as long as to > from."
+  },
+  {
+    "id": "lad_rope",
+    "name": "Rope Ladder",
+    "rarity": "Common",
+    "cost": 4,
+    "min_span": 10,
+    "max_span": 30,
+    "base_rate": 5,
+    "trigger": "on_shop_phase",
+    "effect_type": "free_relocate",
+    "params": {
+      "rate": 5,
+      "free_moves_per_shop": 1
+    },
+    "stacking": "per_instance",
+    "effect": "Can be freely relocated once per shop phase at 0 Gold cost.",
+    "synergy": [
+      "Flexible",
+      "Boss-Counter"
+    ],
+    "edge_cases": "Relocation preserves existing run-scaling buffs if any."
+  },
+  {
+    "id": "lad_spark",
+    "name": "Copper Rail",
+    "rarity": "Common",
+    "cost": 4,
+    "min_span": 8,
+    "max_span": 28,
+    "base_rate": 4,
+    "trigger": "on_climb",
+    "effect_type": "bonus_per_prior_snake",
+    "params": {
+      "rate": 4,
+      "pts_per_snake_in_roll": 25
+    },
+    "stacking": "additive",
+    "effect": "Grants +25 bonus Points for every Snake already ridden earlier in the same roll.",
+    "synergy": [
+      "Chain",
+      "Loop"
+    ],
+    "edge_cases": "Counts only Snakes triggered within the current roll chain."
+  },
+  {
+    "id": "lad_bumper",
+    "name": "Bumper Rung",
+    "rarity": "Uncommon",
+    "cost": 6,
+    "min_span": 8,
+    "max_span": 26,
+    "base_rate": 4,
+    "trigger": "on_climb",
+    "effect_type": "grant_extra_roll",
+    "params": {
+      "rate": 4,
+      "extra_rolls": 1,
+      "max_triggers_per_round": 1
+    },
+    "stacking": "once_per_round_per_instance",
+    "effect": "Grants +1 Extra Roll the first time you climb it each round.",
+    "synergy": [
+      "Extra-Roll",
+      "Economy"
+    ],
+    "edge_cases": "Triggers max once per round per Bumper Rung instance."
+  },
+  {
+    "id": "lad_split",
+    "name": "Split Ladder",
+    "rarity": "Uncommon",
+    "cost": 7,
+    "min_span": 10,
+    "max_span": 32,
+    "base_rate": 5,
+    "trigger": "on_climb",
+    "effect_type": "branch_choice",
+    "params": {
+      "rate": 5,
+      "top_count": 2
+    },
+    "stacking": "choice_modal",
+    "effect": "Has 1 base and 2 tops. Landing on the base pauses the chain so you choose which top to exit from.",
+    "synergy": [
+      "Control",
+      "Branching"
+    ],
+    "edge_cases": "Under Gravity Flip Boss, BOTH tops slide down to the shared base. Speed-toggle cleanly pauses on modal."
+  },
+  {
+    "id": "lad_echo",
+    "name": "Echo Rung",
+    "rarity": "Uncommon",
+    "cost": 7,
+    "min_span": 8,
+    "max_span": 25,
+    "base_rate": 5,
+    "trigger": "on_climb",
+    "effect_type": "conditional_double_points",
+    "params": {
+      "rate": 5,
+      "condition": "entered_from_snake_tail",
+      "multiplier": 2
+    },
+    "stacking": "multiplicative_local",
+    "effect": "Scores its climb points TWICE if entered directly from a Snake tail.",
+    "synergy": [
+      "Chain",
+      "Loop"
+    ],
+    "edge_cases": "Does not double if entered from a normal dice walk or Warp Pair."
+  },
+  {
+    "id": "lad_magnet",
+    "name": "Magnet Rail",
+    "rarity": "Uncommon",
+    "cost": 6,
+    "min_span": 10,
+    "max_span": 30,
+    "base_rate": 4,
+    "trigger": "on_walk_end",
+    "effect_type": "magnetic_pull",
+    "params": {
+      "rate": 4,
+      "pull_radius": 1,
+      "priority": 2
+    },
+    "stacking": "priority_ordered",
+    "effect": "If your dice walk stops 1 tile BEFORE or AFTER this ladder's base on an empty tile, pulls you onto the base.",
+    "synergy": [
+      "Consistency",
+      "RNG-Fix"
+    ],
+    "edge_cases": "Priority: Direct tile link > Magnet Rail > Hypno Basilisk; tie between two Magnets resolves to higher tile index."
+  },
+  {
+    "id": "lad_scaffolding",
+    "name": "Scaffolding",
+    "rarity": "Uncommon",
+    "cost": 6,
+    "min_span": 10,
+    "max_span": 24,
+    "base_rate": 4,
+    "trigger": "on_round_clear",
+    "effect_type": "auto_extend_top",
+    "params": {
+      "rate": 4,
+      "tiles_per_round": 3,
+      "max_tile": 99
+    },
+    "stacking": "persistent",
+    "effect": "After each cleared round, its top climbs +3 tiles higher (up to Tile 99). Toggleable lock prevents breaking a wired loop.",
+    "synergy": [
+      "Scaling",
+      "Tall"
+    ],
+    "edge_cases": "Player may click 'Lock Top' in Shop to freeze growth once aligned with a Snake head."
+  },
+  {
+    "id": "lad_capacitor",
+    "name": "Flux Capacitor",
+    "rarity": "Rare",
+    "cost": 8,
+    "min_span": 10,
+    "max_span": 35,
+    "base_rate": 5,
+    "trigger": "on_climb",
+    "effect_type": "store_and_release",
+    "params": {
+      "rate": 5,
+      "store_ratio": 0.5,
+      "release_mult": 2.0
+    },
+    "stacking": "alternating_round_state",
+    "effect": "Odd climbs store 50% of climb points as charge; even climbs release stored charge doubled (+200%).",
+    "synergy": [
+      "Loop",
+      "Burst"
+    ],
+    "edge_cases": "Stored charge resets at end of round."
+  },
+  {
+    "id": "lad_mirror",
+    "name": "Prism Ladder",
+    "rarity": "Rare",
+    "cost": 9,
+    "min_span": 10,
+    "max_span": 30,
+    "base_rate": 6,
+    "trigger": "on_climb",
+    "effect_type": "copy_last_snake_mult",
+    "params": {
+      "rate": 6,
+      "copy_movement": false
+    },
+    "stacking": "multiplicative",
+    "effect": "Grants +6 pts/tile AND applies the multiplier of the last Snake ridden in the current roll (without sliding down).",
+    "synergy": [
+      "Chain",
+      "Combo"
+    ],
+    "edge_cases": "If no Snake was ridden earlier in this roll, acts as a +6 pts/tile ladder only."
+  },
+  {
+    "id": "lad_express",
+    "name": "Skyhook Elevator",
+    "rarity": "Rare",
+    "cost": 8,
+    "min_span": 25,
+    "max_span": 60,
+    "base_rate": 7,
+    "trigger": "on_climb",
+    "effect_type": "span_mult_threshold",
+    "params": {
+      "rate": 7,
+      "min_span_for_mult": 40,
+      "bonus_mult": 1.4
+    },
+    "stacking": "multiplicative",
+    "effect": "Massive vertical climb (+7 pts/tile). Multiplies Roll Mult by \u00d71.4 if climb spans >= 40 tiles.",
+    "synergy": [
+      "Tall",
+      "Hybrid"
+    ],
+    "edge_cases": "Cannot end on Tile 100 (max Tile 99)."
+  },
+  {
+    "id": "lad_diceforge",
+    "name": "Pips Ladder",
+    "rarity": "Rare",
+    "cost": 9,
+    "min_span": 8,
+    "max_span": 25,
+    "base_rate": 5,
+    "trigger": "on_climb",
+    "effect_type": "multiply_by_die_face",
+    "params": {
+      "rate": 5,
+      "min_mult": 1,
+      "max_mult": 12
+    },
+    "stacking": "multiplicative_local",
+    "effect": "Multiplies its base climb points by abs(effective die roll value) that started this turn (clamped 1\u00d7\u201312\u00d7).",
+    "synergy": [
+      "High-Roll",
+      "Dice-Synergy"
+    ],
+    "edge_cases": "Uses final post-nudge movement value; Split Die uses sum of both mini-steps."
+  },
+  {
+    "id": "lad_jacobs",
+    "name": "Jacob's Infinite",
+    "rarity": "Mythic",
+    "cost": 12,
+    "min_span": 12,
+    "max_span": 40,
+    "base_rate": 8,
+    "trigger": "on_climb",
+    "effect_type": "trigger_passed_glyphs",
+    "params": {
+      "rate": 8
+    },
+    "stacking": "additive",
+    "effect": "Every tile passed between base and top triggers any Tile Glyphs on those skipped tiles.",
+    "synergy": [
+      "Glyphs",
+      "Tall",
+      "Endgame"
+    ],
+    "edge_cases": "Evaluates tile glyphs strictly in ascending order between from+1 and to-1 (excluding Warp Pair)."
+  },
+  {
+    "id": "lad_chronos",
+    "name": "Chronos Rung",
+    "rarity": "Mythic",
+    "cost": 13,
+    "min_span": 10,
+    "max_span": 30,
+    "base_rate": 6,
+    "trigger": "on_climb",
+    "effect_type": "expand_chain_cap",
+    "params": {
+      "rate": 6,
+      "cap_increase": 4,
+      "max_cap_bonus": 8,
+      "extra_link_charge": 1
+    },
+    "stacking": "capped_per_round",
+    "effect": "Climbing grants +4 Max Chain Cap (up to +8) and +1 extra Link Charge to all pieces for this roll.",
+    "synergy": [
+      "Infinite-Loop",
+      "Overdrive"
+    ],
+    "edge_cases": "Allows chains up to 20 links and 3 triggers per piece within the roll."
+  },
+  {
+    "id": "lad_midas",
+    "name": "Sovereign Stair",
+    "rarity": "Mythic",
+    "cost": 12,
+    "min_span": 10,
+    "max_span": 35,
+    "base_rate": 5,
+    "trigger": "on_climb",
+    "effect_type": "gold_scaled_rate",
+    "params": {
+      "rate": 5,
+      "bonus_rate_per_5_gold": 4,
+      "max_bonus_rate": 40
+    },
+    "stacking": "additive",
+    "effect": "Adds +4 extra Points/tile for every 5 Gold held (cap +40/tile in Standard; uncapped in Endless).",
+    "synergy": [
+      "Economy",
+      "Scaling"
+    ],
+    "edge_cases": "Evaluates live Gold count at the moment of climb."
+  }
+]

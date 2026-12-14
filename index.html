@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1017">
+  <title>Ouroboros · The Great Circuit</title>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="brand">
+        <img src="./assets/icons/emblem.svg" alt="">
+        <h1>Ouroboros</h1>
+      </div>
+      <nav aria-label="Game controls">
+        <button id="speed" aria-label="Animation speed" title="Change speed">1×</button>
+        <button id="help" aria-label="How to play" title="How to play">?</button>
+        <button id="options" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h6m5 0h7M3 17h10m5 0h3"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+      </nav>
+    </header>
+    <main>
+      <section class="board-wrap" aria-label="Game board">
+        <div class="stage-line">
+          <div><span class="cap" id="ante">Ante 1</span><b id="blind">Small Blind</b><span id="layout-name" class="cap">Classic</span></div>
+          <button id="trace" aria-pressed="false" title="Show the paths for all possible rolls"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Trace</button>
+        </div>
+        <div class="frame">
+          <div id="surface">
+            <div id="game"></div>
+            <div id="tiles" role="group" aria-label="Tiles. Navigate with arrow keys, select with Enter."></div>
+            <output id="popup" aria-hidden="true"></output>
+          </div>
+        </div>
+        <div class="legend"><span><i class="square"></i>Ladder · Points</span><span><i class="diamond"></i>Snake · Mult</span><span><i class="disc"></i>You · <b id="position">1</b></span></div>
+      </section>
+      <aside>
+        <section class="bank">
+          <div class="line cap"><span id="score-title">Round total</span><span class="gold"><img src="./assets/icons/coin.svg" alt=""> <b id="gold">0</b> gold</span></div>
+          <div class="score"><strong id="total">0</strong> <span>/ <b id="target">220</b></span></div>
+          <div id="meter" role="progressbar" aria-label="Round quota" aria-valuemin="0"><i></i></div>
+          <div class="line resources"><span><b id="rolls">6</b> rolls left</span><span><b id="nudges">2</b> nudges</span></div>
+        </section>
+        <div class="action" id="action"></div>
+        <div id="tip" hidden></div>
+        <div id="boss"><img class="seal" alt=""><div><span class="cap" id="boss-kind"></span><b id="boss-name"></b><p id="boss-rule"></p></div></div>
+        <div class="line seed"><button id="seed" title="Copy seed"></button><a href="./codex.html">Codex</a><button id="restart">New run</button></div>
+      </aside>
+    </main>
+    <p class="sr" id="announce" role="status"></p>
+    <div id="storage-alert" role="alert" hidden>Your browser blocked saves. Keep this tab open to finish your run.</div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><form method="dialog"><button aria-label="Close" class="close">×</button></form><div id="content"></div></dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

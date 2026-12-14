@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+<title>Ouroboros</title>
+<defs>
+<linearGradient id="a" x1="0" y1="0" x2=".84" y2="1"><stop stop-color="#fff7cb"/><stop offset=".38" stop-color="#edb653"/><stop offset=".65" stop-color="#ffe193"/><stop offset="1" stop-color="#b67029"/></linearGradient>
+</defs>
+<path d="M63 5 83 11 105 25 120 50 119 81 105 104 78 119 49 120 21 104 7 76 9 47 25 22Z" fill="#10131a"/>
+<path d="M74 9C40 2 8 28 8 63a56 56 0 0 0 112-1c0-19-11-37-28-45l-7 8 14 1-3 6 9 8 5 14c5 33-18 54-46 54a44 44 0 0 1-43-45c0-22 18-41 36-40l-4 5 12 8 32-10-9-15L59 4Z" fill="url(#a)"/>
+<path d="M80 19 66 9l-14-1 5 7-13 5 20-2 9 8 11-1Zm26 27-3 14 6 12 2-16ZM29 75l2 14 12 8-4-10Z" fill="#89532a"/>
+<path d="m71 12 12 5-6 4-6-4Z" fill="#501926"/><path d="m73 14 7 3-4 1Z" fill="#ff7586"/>
+<path d="M117 63c0 30-23 53-53 53-28 0-52-24-52-53 0-21 12-39 29-47" stroke="#fff0b1" stroke-width="2"/>
+<path d="m19 38 1 8 7 1M9 64l5 5 7-4m-4 28 8-1 3-8m11 29 5-5v-6m22 17 6-6-6-6m28 3 1-8-7-3m26-13-9-1-3-6" stroke="#472f28" stroke-width="3"/>
+<path d="m63 32 29 31-29 33-29-33Z" fill="#113944" stroke="#75edee" stroke-width="3"/>
+<path d="m63 39 21 24-21 25-21-25Z" fill="#131c26"/>
+<path d="m63 48 4 11 11 4-11 4-4 12-4-12-11-4 11-4Z" fill="#a8fff7"/>
+<path d="m50 27 8 7-4 10m37-9-3-5 6-3-4 12" fill="#fff0b1"/>
+</svg>
