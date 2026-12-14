@@ -1,0 +1,25 @@
+# Ouroboros: the snake table
+
+Ouroboros should look like a favorite boxed game played at a kitchen table, not a splash screen for a fantasy MMO. The board is the main image. Green felt, ink-black plum edges, brass climbing pieces, and tomato-red snakes do the work. Warm paper is reserved for things a player can read or handle, such as the die, ledger, rule sheet, and small illustrations.
+
+## References
+
+- [Balatro, official screenshots](https://store.steampowered.com/app/2379780/Balatro/): take the legibility of score and multiplier, the shape of physical pieces, and the emphasis on a combo only while it happens.
+- [Stardew Valley, official press materials](https://www.stardewvalley.net/press/#images): take the limited hand-placed palette, stepped pixels, and warm material choices.
+
+No art, characters, fonts, trade dress, or layouts from either game are used. Ouroboros uses its own ladder and snake pieces, tile grid, and box-print serpent emblem.
+
+## Visual rules
+
+- Keep the board dominant. Furniture and borders are quiet; reserve accent ink for an action, an active route, or a result.
+- Ladders and snakes must be recognizable without color. Ladders use two straight rails and upward marks; snakes use a bent body, fangs, and a separate head. Two visible pips show charges.
+- Pine felt #173a34, plum #231c31, brass #ddb56c, tomato #e36c57 and warm ivory. Use bright accent ink sparingly. Avoid glossy gradients, neon bloom, rows of equal-weight cards, and painterly assets.
+- Use pixel type for the game title and the tally, legible text for descriptions and controls. Do not sacrifice touch target size or keyboard focus for texture.
+- Motion follows the roll and chain. Nothing decorative competes with the current move. Reduced motion preserves every state and result.
+- Verify the opening 286-point roll, placement affordances, desktop and narrow mobile layouts, contrast mode, and a keyboard-only sequence after any visual change.
+
+## Design skills
+
+The pinned sources are in [design-skills.json](design-skills.json). Run `python scripts/install-design-skills.py` to install them into the project’s Codex skill folder, then start a new session in this repo. Installed third-party copies are not committed or shipped with the game.
+
+Use Impeccable to review hierarchy, contrast, responsive composition, and the rendered result. Use Emil's skills to check interaction feedback and animation performance. Use Cursor's Unslop for interface copy; it's a writing skill, not a visual renderer. Use Anthropic's frontend-design prompt for concept and interface critique, not as a runtime dependency.

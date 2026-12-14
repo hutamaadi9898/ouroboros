@@ -1,0 +1,6 @@
+[
+  {"repo":"pbakaus/impeccable","ref":"e009f2ec23b43ddc9ff975ec7cdf15aa17f904f4","paths":[".agents/skills/impeccable"]},
+  {"repo":"emilkowalski/skills","ref":"8660acef2380863cd8a6f40febd208e4f396d0d2","paths":["skills/emil-design-eng","skills/animate","skills/animation-performance","skills/review-animations"]},
+  {"repo":"cursor/plugins","ref":"0a7e681e52d45436846fd182ca728e7d5b5f7435","paths":["pstack/skills/unslop"]},
+  {"repo":"anthropics/claude-plugins-official","ref":"c976f697a0dd0ea98e9836908c6954f490674239","paths":["plugins/frontend-design/skills/frontend-design"]}
+]
