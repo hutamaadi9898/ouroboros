@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Roll the die, optionally spend a nudge, and bank the whole chain. Beat the blind quota within six rolls. Between blinds, spend gold to place a ladder or snake and shape the next circuit. Press Space to roll, keep a die, or skip a live animation depending on the current phase.
+Open the URL printed by Vite. Start a run from the title menu, or continue a valid local save. The game engine loads when you enter the board. Roll the die, optionally spend a nudge, and bank the whole chain. Beat the blind quota within six rolls. Between blinds, spend gold to place a ladder or snake and shape the next circuit. Press Space to roll, keep a die, or skip a live animation depending on the current phase.
 
 ## Verify
 
@@ -28,7 +28,7 @@ For browser checks, install Chromium with `npx playwright install chromium` if y
 
 This repository starts with a playable browser slice of the attached v2 specification. The full catalogs, economy targets, and release plan are retained as design inputs; a catalog entry in `src/data/` does not imply that its gameplay is active. No Cloudflare resources, telemetry, or public distribution are configured.
 
-See the [PRD overview](docs/00-prd-overview.md), the [implementation checklist](plan.md), and the [engineering handover](handover.md).
+See the [PRD overview](docs/00-prd-overview.md), [art direction](DESIGN.md), [implementation checklist](plan.md), and [engineering handover](handover.md). The [playtest protocol](docs/15-player-audit.md) spells out what still needs a real player or device.
 
 The game’s **Field Codex** is also available at `/codex.html`. It distinguishes the playable content from the full design catalog and includes the original icons and cover art.
 

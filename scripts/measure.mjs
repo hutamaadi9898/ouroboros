@@ -19,13 +19,28 @@ try {
         await cdp.send('Network.enable');
         await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:100,downloadThroughput:500000,uploadThroughput:125000});
       }
-      await page.goto(origin,{waitUntil:'domcontentloaded'});
-      await page.locator('#game[data-ready=true]').waitFor({timeout:25000});
-      const initial = await page.evaluate(() => ({
-        readyMs: Math.round(performance.now()),
+      const loadSnapshot = () => page.evaluate(() => ({
+        elapsedMs: Math.round(performance.now()),
         firstContentfulPaintMs: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0),
         transferredBytes: performance.getEntriesByType('resource').reduce((sum, resource) => sum + (resource.transferSize ?? 0),0)
       }));
+      await page.goto(origin,{waitUntil:'domcontentloaded'});
+      const startButton = page.locator('#menu-start');
+      await startButton.waitFor({timeout:25000});
+      const menu = await loadSnapshot();
+      const startBoard = performance.now();
+      await startButton.click();
+      await page.locator('#game[data-ready=true]').waitFor({timeout:25000});
+      await page.locator('#roll:enabled').waitFor({timeout:10000});
+      const board = await loadSnapshot();
+      const initial = {
+        menuReadyMs:menu.elapsedMs,
+        firstContentfulPaintMs:menu.firstContentfulPaintMs,
+        menuResourceBytes:menu.transferredBytes,
+        boardReadyMs:board.elapsedMs,
+        startToBoardMs:Math.round(performance.now()-startBoard),
+        boardResourceBytes:board.transferredBytes
+      };
       await page.locator('#roll').click();
       const measured = page.evaluate(async () => {
         const frames = [];

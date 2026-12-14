@@ -37,6 +37,8 @@ export type Run = {
   seed:string;
   boardId?:BoardId;
   coilRank?:CoilRank;
+  singleLink?:boolean;
+  lastLinkStage?:number;
   dieId?:DieId;
   bag?:DieId[];
   draws:number;
@@ -80,8 +82,9 @@ function adjustedFace(s:Run, raw:number) {
   if (rule?.id !== 'boss_heavy_dice') return raw;
   return Math.max(rule.params.min_positive ?? 1, raw + (rule.params.positive_delta ?? -1));
 }
-export function initial(seed:string,boardId:BoardId = 'brd_classic',coilRank:CoilRank = 1):Run {
+export function initial(seed:string,boardId:BoardId = 'brd_classic',coilRank:CoilRank = 1,singleLink = false):Run {
   if (!coilRanks.includes(coilRank)) throw new Error('Unsupported Coil rank');
+  if (typeof singleLink !== 'boolean' || (singleLink && coilRank !== 2)) throw new Error('Single-link play requires Bronze');
   const board = layout(boardId);
   const links:Link[] = [
     ...board.ladders.map(([from,to,id],i) => ({id:'lad-'+i,kind:'ladder' as const,from:Number(from),to:Number(to),rate:catalog.ladders.find(l => l.id === id)!.base_rate})),
@@ -89,6 +92,7 @@ export function initial(seed:string,boardId:BoardId = 'brd_classic',coilRank:Coi
   ];
   return {
     ...(coilRank === 1 ? {} : {coilRank}),
+    ...(singleLink ? {singleLink} : {}),
     seed,boardId,bag:startingBag(boardId),dieId:'die_standard',draws:0,stage:0,tile:1,rolls:board.base_rolls,nudges:board.base_nudges,total:0,
     gold:board.start_gold,maxChain:0,links,pending:null,phase:'board'
   };
@@ -118,25 +122,30 @@ export function roll(s:Run):Run {
   const pending = adjustedFace(s,raw);
   return {...s,draws:s.draws+1,pending};
 }
+export function resolveMove(s:Run,tile:number,step:number) {
+  const boss = currentRule(s)?.id === 'boss_chain_dampener' ? 'dampener' : undefined;
+  return resolveRoll({tile,steps:[step],links:s.links,boss,goal:goalTile(s)});
+}
 export function commit(s:Run, nudge:-1|0|1) {
   if (s.pending === null || s.rolls < 1 || s.phase !== 'board') return null;
   if (![-1,0,1].includes(nudge) || Math.abs(nudge) > s.nudges) return null;
   if (s.pending+nudge < 1 || s.pending+nudge > 6) return null;
-  const boss = currentRule(s)?.id === 'boss_chain_dampener' ? 'dampener' : undefined;
-  const result = resolveRoll({tile:s.tile,steps:[s.pending+nudge],links:s.links,boss,goal:goalTile(s)});
+  const result = resolveMove(s,s.tile,s.pending+nudge);
   const next:Run = {
     ...s,pending:null,rolls:result.finished?0:s.rolls-1,nudges:Math.max(0,s.nudges-Math.abs(nudge)-Number(result.mire)),
     tile:result.tile,total:s.total+result.score,maxChain:Math.max(s.maxChain,result.chain)
   };
   return {next:next.rolls ? next : settleBlind(next),result};
 }
+export const shopLinkSpent = (s:Run) => s.phase === 'shop' && !!s.singleLink && s.lastLinkStage === s.stage;
 export function buy(s:Run,kind:Link['kind'],from:number,to:number) {
+  if (shopLinkSpent(s)) return {error:'One link per shop. You can still buy dice.'};
   const link:Link = kind==='ladder'
     ? {id:'bought-'+s.links.length,kind,from,to,rate:rung.base_rate,min:rung.min_span,max:rung.max_span}
     : {id:'bought-'+s.links.length,kind,from,to,mult:adder.mult,min:adder.min_drop,max:adder.max_drop};
   const cost = kind === 'ladder' ? rung.cost : adder.cost;
   const error = s.phase !== 'shop' ? 'The shop is closed' : s.gold < cost ? 'Need ' + cost + ' gold' : placement(link,s.links,layout(s.boardId).goal_tile);
-  return error ? {error} : {next:{...s,links:[...s.links,link],gold:s.gold-cost}};
+  return error ? {error} : {next:{...s,...(s.singleLink ? {lastLinkStage:s.stage} : {}),links:[...s.links,link],gold:s.gold-cost}};
 }
 export function advance(s:Run):Run {
   const board = layout(s.boardId);

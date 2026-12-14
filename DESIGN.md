@@ -23,3 +23,7 @@ No art, characters, fonts, trade dress, or layouts from either game are used. Ou
 The pinned sources are in [design-skills.json](design-skills.json). Run `python scripts/install-design-skills.py` to install them into the project’s Codex skill folder, then start a new session in this repo. Installed third-party copies are not committed or shipped with the game.
 
 Use Impeccable to review hierarchy, contrast, responsive composition, and the rendered result. Use Emil's skills to check interaction feedback and animation performance. Use Cursor's Unslop for interface copy; it's a writing skill, not a visual renderer. Use Anthropic's frontend-design prompt for concept and interface critique, not as a runtime dependency.
+
+## Opening the box
+
+The title should feel like the lid, not another dashboard. Put the original serpent print in one large area, a short list of familiar actions beside it, and show the saved run only when there is a valid save. Start and Continue enter the table. The loading face reports actual engine startup or a retryable failure, not a timed animation. Keep the title usable while the renderer is still unloaded; own the handoff from keyboard, touch, and reduced-motion mode.

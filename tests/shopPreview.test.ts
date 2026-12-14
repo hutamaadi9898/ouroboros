@@ -28,6 +28,20 @@ describe('a proposed link from its own entry tile', () => {
     const advanced={...before,stage:5,coilRank:2 as const}
     expect(previewPlacement(advanced,'snake',28,3)).toEqual(previewPlacement(before,'snake',28,3))
   })
+  it('uses the next Dampener cap and drops Overdrive before the last blind', () => {
+    const before={...shop(),stage:7}
+    expect(previewPlacement(before,'snake',28,3)).toEqual({links:6,points:275,mult:3.375,score:928,loops:true})
+    const pit=buy({...shop('brd_vipers'),stage:7},'ladder',10,32).next!
+    expect(previewPlacement(pit,'snake',22,4)).toEqual({links:6,points:360,mult:3.375,score:1215,loops:false})
+  })
+  it('clips an upcoming Short Board climb, adds the summit bonus, and marks unreachable links inactive', () => {
+    const before={...shop(),stage:1}
+    expect(previewPlacement(before,'ladder',70,90)).toEqual({links:1,points:75,mult:1,score:75,loops:false})
+    for (const from of [75,80]) {
+      expect(previewPlacement(before,'snake',from,60)).toEqual({links:0,points:0,mult:1,score:0,loops:false})
+      expect(previewPlacement({...before,stage:2},'snake',from,60)?.links).toBe(1)
+    }
+  })
   it('suppresses bought, unaffordable, occupied, impossible and off-board placements', () => {
     const before=shop()
     const bought=buy(before,'snake',28,3).next!

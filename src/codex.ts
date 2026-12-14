@@ -34,7 +34,7 @@ function tag<T extends keyof HTMLElementTagNameMap>(name:T,className:string,valu
 function card(entry:Entry) {
   const article = tag('article','card');
   const icon = tag('img','icon');
-  icon.src = './assets/icons/'+entry.icon+'.svg';
+  icon.src = entry.playable || entry.category === 'Dice' ? './assets/edition/'+entry.id.replaceAll('_','-')+'.svg' : './assets/icons/'+entry.icon+'.svg';
   icon.alt = '';
   icon.loading = 'lazy';
   icon.width=48;

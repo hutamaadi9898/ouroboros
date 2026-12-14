@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function open(page:Page){
   await page.goto('/');
+  await page.locator('#menu-start').click();
   await expect(page.locator('#game')).toHaveAttribute('data-ready','true',{timeout:20000});
   await expect(page.locator('#game canvas')).toBeVisible();
   await expect(page.locator('[data-tile]')).toHaveCount(100);
@@ -13,11 +14,16 @@ test('guided chain, autosave, nudges, speed and replay',async ({page})=>{
   await open(page);
   await page.locator('#trace').click();
   await expect(page.locator('[data-odds]')).toHaveCount(6);
+  await page.locator('[data-tile="1"]').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('[data-tile="2"]')).toHaveAccessibleName(/16.7% chance/);
+  await expect(page.locator('[data-odds]')).toHaveCount(6);
   await page.locator('#speed').click();
   await expect(page.locator('#speed')).toHaveText('2×');
   await page.locator('#roll').click();
   await expect(page.locator('#keep')).toHaveAttribute('data-score','286');
   await page.reload();
+  await page.locator('#menu-continue').click();
   await expect(page.locator('#game')).toHaveAttribute('data-ready','true',{timeout:20000});
   await expect(page.locator('#keep')).toHaveAttribute('data-score','286');
   await page.keyboard.press('Space');
@@ -55,6 +61,8 @@ test('starting layout and UTC daily seed survive reloading',async ({page})=>{
   await expect(page.locator('#seed-input')).toHaveValue(date);
   await page.getByRole('button',{name:'Start run'}).click();
   await page.reload();
+  await page.locator('#menu-continue').click();
+  await expect(page.locator('#layout-name')).toBeVisible();
   await expect(page.locator('#layout-name')).toHaveText('Pit of Vipers');
   await expect(page.locator('#seed')).toContainText(date);
   await expect(page.locator('[data-tile="4"]')).toHaveAccessibleName(/ladder to 26/);
@@ -87,11 +95,23 @@ test('play every blind with a seeded build and place links through the shop',asy
       await expect(page.locator('#hint')).toContainText('free start');
     }
     await page.locator('[data-tile="'+from+'"]').click();
+    if(stage===0){
+      const target=page.locator('[data-tile="6"]');
+      await expect(target).toHaveClass(/destination/);
+      await page.locator('[data-tile="3"]').hover();
+      await expect(page.locator('#hint')).toContainText('Loop · 8 links · +1,873');
+      await target.hover();
+      await expect(page.locator('#hint')).toContainText('4 links · +483');
+    }
     await page.locator('[data-tile="'+to+'"]').click();
     await expect(page.locator('[data-tile="'+from+'"]')).toHaveClass(/entry/);
     await page.locator('#next').click();
   }
   await expect(page.locator('#action')).toHaveAttribute('data-phase','won');
+  await page.locator('#restart').click();
+  await page.locator('#coil').selectOption('single');
+  await expect(page.locator('#single-note')).toContainText('One ladder or snake');
+  await page.keyboard.press('Escape');
   await page.locator('#again').click();
   await expect(page.locator('#ante')).toHaveText('Ante 1 / 3');
   await expect(page.locator('#total')).toHaveText('0');
@@ -120,6 +140,7 @@ test('buy, equip and resume loaded dice with distinct landing odds and local rec
   await expect(loaded).toHaveAttribute('aria-pressed','false');
   await loaded.click();
   await page.reload();
+  await page.locator('#menu-continue').click();
   await expect(page.locator('#game')).toHaveAttribute('data-ready','true',{timeout:20000});
   await expect(loaded).toHaveAttribute('aria-pressed','true');
   await page.locator('#trace').click();
@@ -128,4 +149,42 @@ test('buy, equip and resume loaded dice with distinct landing odds and local rec
   await expect(page.locator('.dice h2')).toHaveText(/Face [246]/);
   await page.locator('#options').click();
   await expect(page.locator('#awards')).toContainText('First circuit');
+});
+
+test('title, trophies, settings and daily practice preserve the pending run until confirmed',async ({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('/');
+  await expect(page.locator('#menu-start')).toBeVisible();
+  await expect(page.locator('#menu-continue')).toBeHidden();
+  await expect(page.locator('#game canvas')).toHaveCount(0);
+  await expect(page.locator('#menu-codex')).toHaveAttribute('href',/codex.html/);
+  await page.locator('#menu-records').click();
+  await expect(page.locator('.trophies li')).toHaveCount(10);
+  await expect(page.locator('.trophies')).toContainText('Trigger 3 links in a roll');
+  await page.keyboard.press('Escape');
+  await page.locator('#menu-options').click();
+  await page.locator('#reduced').check();
+  await page.keyboard.press('Escape');
+  await page.locator('#menu-start').press('Enter');
+  await expect(page.locator('#roll')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menu-continue')).toBeFocused();
+  await page.locator('#menu-daily').click();
+  await expect(page.locator('#seed-input')).not.toBeEditable();
+  await expect(page.locator('#content')).toContainText('replaces your current run');
+  await expect(page.locator('#coil option[value="2"]')).toBeDisabled();
+  await expect(page.locator('#new-game .primary')).toBeInViewport({ratio:1});
+  await page.keyboard.press('Escape');
+  await page.locator('#menu-continue').press('Enter');
+  await expect(page.locator('#keep')).toBeFocused();
+  await expect(page.locator('#keep')).toHaveAttribute('data-score','286');
+  await page.locator('#menu-home').click();
+  await page.locator('#menu-daily').click();
+  const date=await page.evaluate(()=>new Date().toISOString().slice(0,10));
+  await expect(page.locator('#seed-input')).toHaveValue(date);
+  await page.locator('#new-game .primary').click();
+  await expect(page.locator('#seed')).toContainText(date);
+  await expect(page.locator('#game canvas')).toHaveCount(1);
+  await expect(page.locator('#roll')).toBeEnabled();
 });

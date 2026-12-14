@@ -26,9 +26,19 @@ function validDice(run:Run) {
     && (run.dieId === undefined || bag.includes(run.dieId));
 }
 
+function validChallenge(run:Run) {
+  if (run.coilRank !== undefined && !coilRanks.includes(run.coilRank)) return false;
+  if (run.singleLink === undefined || run.singleLink === false) return run.lastLinkStage === undefined;
+  if (run.singleLink !== true || run.coilRank !== 2) return false;
+  const placed = run.links.filter(link => link.id.startsWith('bought-')).length;
+  if (run.lastLinkStage === undefined) return placed === 0;
+  return Number.isInteger(run.lastLinkStage) && run.lastLinkStage >= 0 && run.lastLinkStage <= 7
+    && (run.lastLinkStage < run.stage || (run.lastLinkStage === run.stage && run.phase === 'shop'))
+    && placed > 0 && placed <= run.lastLinkStage + 1;
+}
+
 function validRun(run: Run) {
   return run && typeof run.seed === 'string' && run.seed.length <= 4096
-    && (run.coilRank === undefined || coilRanks.includes(run.coilRank))
     && (run.boardId === undefined || boardIds.includes(run.boardId)) && validDice(run)
     && [run.draws,run.stage,run.tile,run.rolls,run.nudges,run.total,run.gold,run.maxChain].every(x => Number.isSafeInteger(x) && x >= 0)
     && run.stage <= 8 && run.draws <= 54 && run.tile >= 1 && run.tile <= (run.stage === 2 ? 75 : 100)
@@ -36,7 +46,7 @@ function validRun(run: Run) {
     && ['board','shop','lost','won'].includes(run.phase) && (run.phase === 'board') === (run.rolls > 0)
     && (run.phase !== 'shop' || run.stage < 8)
     && (run.pending === null || (run.phase === 'board' && Number.isInteger(run.pending) && run.pending >= 1 && run.pending <= 6))
-    && Array.isArray(run.links) && run.links.length <= 98 && run.links.every(validLink);
+    && Array.isArray(run.links) && run.links.length <= 98 && run.links.every(validLink) && validChallenge(run);
 }
 
 export function migrateSave(raw: string | null): Run | null {

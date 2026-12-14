@@ -14,3 +14,24 @@ test('Codex searches by name and distinguishes current content', async ({page}) 
   await page.getByRole('checkbox',{name:'Playable now'}).check();
   await expect(page.getByRole('status')).toHaveText(/No matching entries/);
 });
+
+test('playable dice and bosses use the edition art',async ({page})=>{
+  await page.goto('/codex.html');
+  await page.getByRole('combobox',{name:'Category'}).selectOption('Dice');
+  await page.getByRole('checkbox',{name:'Playable now'}).check();
+  await expect(page.getByRole('status')).toHaveText('3 of 96 entries');
+  for(const file of ['die-standard','die-evens','die-odds']){
+    const image=page.locator('img[src$="/'+file+'.svg"]');
+    await expect(image).toBeVisible();
+    await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+  }
+});
+
+test('unimplemented dice show original art without being marked playable',async ({page})=>{
+  await page.goto('/codex.html');
+  await page.getByRole('combobox',{name:'Category'}).selectOption('Dice');
+  await expect(page.getByRole('status')).toHaveText('18 of 96 entries');
+  const card=page.locator('article').filter({has:page.locator('img[src$="/die-quantum.svg"]')});
+  await expect(card.getByText('Design catalog')).toBeVisible();
+  await expect.poll(()=>card.locator('img').evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+});

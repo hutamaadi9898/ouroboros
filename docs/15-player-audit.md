@@ -23,3 +23,27 @@ Use a fresh browser profile for the first run. Keep audio silent until the playe
 - Track the smallest repeated confusion or loss of agency before adding more assets. Fix it, rerun the same test, and keep the original observation beside the result.
 
 A 10 requires comparable passes across these observations as well as independent review of completeness and polish. Missing evidence is not a pass.
+
+## Current software observations
+
+The title no longer downloads Phaser before Start or Continue. Canvases draw in Canvas2D for the current 2D scenes. In two independent software-renderer comparisons, the first chain retained the original 286-point bank and Canvas2D substantially reduced frame delays versus SwiftShader. Timings varied with competing workloads, including p95 from about 17 to 83 ms across distinct headless runs. Neither result represents physical hardware.
+
+Injected failures in the entry script, menu import and renderer import all recovered through a real Retry. Corrupt saves and policy-blocked local storage were tested separately. The sound cues and optional table-music loop were exercised via Web Audio and automated clipping/deduplication checks; speakers and headphones still need a listening test.
+
+Headless strategy tests exposed that a strong builder can spend more than half its rolls with no additional gold reward available. The optional bank action cuts that delay only once the payout is capped, without taking away record attempts. It does not advance the unused dice draws, so skipping can change the future dice stream. Bronze and the optional one-link contract are still intentionally solvable; the seeded proofs show one strong design for each, not population win rates.
+
+## Independent checkpoint scorecard
+
+| Category | Score | Main open issue |
+| --- | ---: | --- |
+| Core loop and originality | 9 | Needs observed first-run comprehension and meaningful player choice without hints. |
+| Strategy and balance | 8 | A known parity build solves Classic even with the one-link constraint; more tradeoffs are needed. |
+| Progression and replayability | 8 | Two boards, three fixed bosses and ten feats are still a small content set. |
+| Guidance | 9 | Dense routes still depend on Trace; test guidance with new players. |
+| Visual identity and feedback | 9 | Confirm route readability and motion comfort on small physical screens. |
+| Accessibility and inputs | 9 | Keyboard and touch pass in Chromium; physical controllers and assistive technology are not certified. |
+| Performance | 8 | Headless cold-start medians improved; one combined trial exceeded 3 seconds. |
+| Reliability and QA | 9 | Strong automated Chromium coverage, without equivalent multi-engine and physical-device evidence. |
+| Audio implementation | 9 | Verified controls, clipping protection and opt-in behavior; human listening and hardware/browser checks are still required. |
+
+At 4 Mbps / 100 ms in the reviewer’s local Chromium setup, median title readiness was 755 ms at 360 × 640 and 825 ms on desktop, with 75,929 encoded bytes before selecting Start. All six trials deferred Phaser until intent. These are lab measurements under simulation, not broadband, Cloudflare, or real-device measurements.

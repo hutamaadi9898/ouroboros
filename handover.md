@@ -38,3 +38,7 @@
 - Second iteration: integrated Standard, Loaded Evens and Loaded Odds into the shop, equip controls and odds previews; added local career summaries and eight feats; included a repeatable browser measurement script and a validated Wrangler static-asset playtest configuration. No Worker was deployed.
 
 - Art pass: replaced the painterly cover with hand-authored pixel drawings, rebuilt the board renderer and controls around a printed tabletop look, and retained the existing game rules. Checked photos of the running game at 320, 390, and 1280 pixels; all six production Playwright tests and 187 headless tests passed. The new look is not a runtime dependency on any design skill or external font service.
+
+- Title-screen checkpoint: added a box-print main menu, continue and daily flows, local trophies, a real asynchronous loading and retry sequence, a 52-SVG original edition set, including all 18 catalog dice, and a 13-cue optional-audio suite. The game renderer waits until Start or Continue. Older default runs still load.
+- Repeat testing advanced the gameplay too: useful shop preview, max-payout Bank, Bronze progression, and an optional one-link-per-shop Bronze contract. Regular Copper and Bronze remain separate from the optional contract.
+- Provider deployment is not part of this checkpoint. The independent reviews cover the browser slice. Actual device timing, listening and player persistence remain to be verified using the playtest protocol.

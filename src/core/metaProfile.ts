@@ -3,7 +3,7 @@ import type { BoardId, CoilRank, Run } from './runState';
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 const current = 'ouroboros_meta_v1';
 const backup = 'ouroboros_meta_backup';
-const titles = ['First circuit', 'Overdrive', 'Five figures', 'Full charge', 'Crown of coils', 'Venom master', 'Double crown', 'Snake charmer', 'Bronze crown'] as const;
+const titles = ['First circuit', 'Overdrive', 'Five figures', 'Full charge', 'Crown of coils', 'Venom master', 'Double crown', 'Snake charmer', 'Bronze crown', 'Circuit architect'] as const;
 type Achievement = typeof titles[number];
 
 export type MetaProfile = {
@@ -74,6 +74,7 @@ export function recordProgress(sessionId: string, run: Run, rollScore = 0, stora
     clearedBoards.add(board);
     achievements.add('Crown of coils');
     if (run.coilRank === 2) achievements.add('Bronze crown');
+    if (run.coilRank === 2 && run.singleLink) achievements.add('Circuit architect');
     if (board === 'brd_vipers') achievements.add('Venom master');
     if (clearedBoards.size === 2) achievements.add('Double crown');
     if (!run.links.some(l => l.kind === 'snake' && l.id.startsWith('bought-'))) achievements.add('Snake charmer');

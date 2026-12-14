@@ -169,3 +169,80 @@ img{image-rendering:pixelated}
 .tile-number{display:block;padding:0 1px 1px;background:#14332f;pointer-events:none}
 #tiles button.goal .tile-number{background:#5a392f}
 .contrast .tile-number{background:#231c31}
+#app nav img,.close img,.buys img,.dice-row img{display:block}
+#app nav button{padding:0 7px;min-width:41px;height:40px}
+#skip-guide,.seed button,.seed a{min-height:32px;display:inline-flex;align-items:center}
+.seed{gap:9px}
+.seed #seed{display:block;overflow:hidden;min-width:0;text-align:left}
+.seed a,.seed #restart{flex:none}
+#storage-alert{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:90%;padding:8px 16px;background:#492537;border:2px solid #ffc661;color:var(--ink);z-index:10}
+dialog{max-height:90svh;scrollbar-width:thin;overscroll-behavior:contain;padding:20px}
+dialog .close{width:38px;height:38px;margin:-7px -6px 0 0;display:grid;place-items:center;box-shadow:none}
+dialog .close:hover{background:var(--plum)}
+#new-game{float:none;display:grid}
+#new-game small{display:block;margin:-5px 0 13px;color:var(--muted)}
+#coil,#layout,#seed-input{display:block;width:100%;background:#1f1929;color:var(--ink);font:inherit;min-height:44px;padding:9px 8px;border:2px solid #896145;margin:6px 0 12px}
+#seed-input::placeholder{color:#cbb9ac}
+#daily{font-size:14px}
+#dialog-title{margin-right:28px}
+#content :focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#records{line-height:1.55}
+.trophies{list-style:none;padding:0;margin:8px 0 0}
+.trophies li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px dashed #826249}
+.trophies .earned b{color:var(--gold)}
+.trophies small{display:block;color:var(--muted);font-size:13px}
+.trophies img{width:39px;height:39px}
+.trophies li:not(.earned) img{opacity:.73}
+@media(max-width:760px){
+  #app nav button{min-width:36px;height:36px;padding:0 4px}
+  #app nav img{width:22px;height:22px}
+  #app .brand{gap:4px}
+  #app .brand h1{font-size:clamp(25px,7.2vw,34px)}
+}
+@media(max-width:350px){
+  #app .brand>img{display:none}
+  #app nav button{min-width:34px}
+  #app nav{gap:4px}
+}
+#tiles button.destination{box-shadow:inset 0 0 0 1.5px #c7e398;background:#eff8a616}
+#tiles button.destination:after{content:"";width:15%;height:15%;position:absolute;top:9%;right:9%;background:#def5ad;border:1px solid #19372f}
+#tiles button.destination:is(:hover,:focus){box-shadow:inset 0 0 0 3px #fdeba7;background:#ffe08b4d}
+#tiles button:focus-visible{outline:3px solid #fff1b9;z-index:1}
+#tiles button:active{box-shadow:inset 0 0 0 2px #fff1b9}
+.resources img{margin-right:4px}
+.dice>img{width:54px;height:54px}
+.buys button span{display:flex;gap:9px;align-items:center}
+.buys button{padding:5px 10px;font-size:13px}
+.buys img{width:31px;height:31px}
+.dice-row button{padding:5px;line-height:1.3}
+.dice-row img{width:27px;height:27px;margin:0 auto 3px}
+.dice-row [data-purchase]{font-size:12px}
+.dice-row [data-purchase]:disabled{opacity:.72}
+#cash-out,#bank-note{grid-column:1/-1}
+#cash-out{min-height:42px;background:#30624c;box-shadow:inset 0 2px #73a378,0 2px var(--plum)}
+#bank-note{color:var(--muted);font-size:13px;margin-top:-4px}
+.medal{display:block;position:relative}
+.trophies li:not(.earned) img:first-child{opacity:.84;filter:saturate(.6)}
+.trophies .medal img+img{position:absolute;right:-3px;bottom:0;width:20px;height:20px;opacity:1}
+@media(max-width:760px){
+  .resources img{width:17px;height:17px;margin-right:2px}
+  .dice>img{width:40px;height:40px}
+  #trace{gap:4px;padding:3px 5px}
+  #trace img{width:20px;height:20px}
+  .action[data-phase=shop]{gap:9px}
+  .action[data-phase=shop] button{min-height:40px}
+  .action[data-phase=shop] .dice-row button{display:grid;grid-template-columns:min-content 1fr;text-align:left;align-items:center;gap:0 4px}
+  .action[data-phase=shop] .dice-row img{grid-row:span 2;width:25px;height:25px;margin:0}
+}
+@media(max-width:415px){
+  .resources img{display:none}
+  #ante{font-size:10px;letter-spacing:.01em}
+}
+@media(max-width:350px){
+  .action .dice>img{width:31px;height:31px}
+  #blind{font-size:19px}
+  #ante{font-size:9px}
+}
+@media(max-width:760px){
+  .action[data-phase=shop] #hint{grid-row:2}
+}
