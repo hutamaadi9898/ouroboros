@@ -35,7 +35,7 @@ button,a{background:none;border:none;border-radius:5px;padding:0;min-height:42px
 button:disabled{cursor:not-allowed;color:#95a8a6}
 button:not(:disabled):active{filter:brightness(.85)}
 button:not(:disabled):hover,a:hover{color:var(--accent)}
-:focus-visible,.pad-active :is(button,a,input,select):focus{outline:3px solid var(--gold);outline-offset:3px}
+:focus-visible,.pad-active :is(button,a,input,select,summary):focus{outline:3px solid var(--gold);outline-offset:3px}
 button svg{display:block;flex:none;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .primary,.primary:not(:disabled):hover{color:var(--dark);background:var(--accent);font-weight:750;min-height:52px}
 .primary:not(:disabled):hover{background:#ff9977}
@@ -95,7 +95,7 @@ button svg{display:block;flex:none;width:22px;height:22px;stroke:currentColor;fi
 .legend b{color:var(--ink);font-weight:650}
 aside{display:flex;flex-direction:column;gap:clamp(15px,2.45svh,27px);min-width:0;padding-top:2px}
 .bank{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 8px}
-.score{display:flex;gap:10px;align-items:baseline;min-width:0;line-height:1;white-space:nowrap}
+.score{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-width:0;line-height:1;white-space:nowrap}
 .score strong{font:400 clamp(64px,6vw,88px)/.8 var(--display)}
 .score>span{font:400 clamp(32px,3.2vw,48px)/.9 var(--display)}
 .score>span b{font-weight:400}
@@ -138,6 +138,8 @@ aside{display:flex;flex-direction:column;gap:clamp(15px,2.45svh,27px);min-width:
 #boss b{display:block;font-size:17px;margin:2px 0 3px}
 #boss p{font-size:14px}
 #forecast{color:var(--gold);font-size:14px;order:0}
+#forecast summary{cursor:pointer;font-weight:650;line-height:34px}
+#forecast-rule{color:var(--muted)}
 #boss.active #boss-kind{color:var(--accent)}
 #boss.active #boss-rule{color:var(--ink)}
 .seed{gap:12px;margin-top:auto}
@@ -378,6 +380,7 @@ dialog .art{width:min(100%,256px);height:auto;margin:10px auto}
   #receipt{padding:5px 0}
   .action[data-phase=shop]{grid-template-columns:1fr 1fr;gap:6px}
   .action-title,#hint,.buys,#next{grid-column:1/-1}
+  .action[data-phase=shop] #economy{order:1}
   .buys{grid-template-columns:1fr 1fr}
   .buys button{font-size:13px;padding:3px;min-height:40px}
   .buys img{width:24px;height:24px}

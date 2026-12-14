@@ -235,6 +235,19 @@ test('standard gamepad: one action per release, title, roll, return and modal na
   await press(1);
   await expect(page.locator('#dialog')).toBeHidden();
   await expect(page.locator('#menu-daily')).toBeFocused();
+  for(const [width,height] of [[1280,800],[320,568]]){
+    await page.setViewportSize({width,height});
+    await press(14);
+    await expect(page.locator('#menu-new')).toBeFocused();
+    await press(13);
+    await expect(page.locator('#menu-help')).toBeFocused();
+    await press(15);
+    await expect(page.locator('#menu-lab')).toBeFocused();
+    await expect(page.locator('#menu-lab')).toHaveAttribute('href','./lab.html');
+    await press(15);
+    await expect(page.locator('#menu-codex')).toBeFocused();
+    await page.locator('#menu-daily').focus();
+  }
 });
 
 test('last roll remains readable through pointer changes, reload and another choice',async ({page})=>{

@@ -307,8 +307,8 @@ function draw(){
     btn.classList.toggle('inspect',hovered===tile);
     btn.classList.toggle('muted',tile>goal);
     btn.classList.toggle('destination',legal);
-    if(chance)btn.dataset.odds=oddsLabel;
-    else delete btn.dataset.odds;
+    if(chance){btn.dataset.odds=oddsLabel;btn.dataset.oddsShort=Math.round(chance*100)+'%'}
+    else {delete btn.dataset.odds;delete btn.dataset.oddsShort}
   }
   board.display({tile:run.tile,goal,links:visibleLinks(),contrast:prefs.contrast,focus:isolate?focus:undefined,landings,ghost});
   message(note);
@@ -400,7 +400,7 @@ const bossRules:Record<string,string>={
   boss_heavy_dice:'Rolls lose 1, down to a minimum of 1.',
   boss_chain_dampener:'Only six links per roll. No Overdrive.',
   boss_short_fuse:'Four rolls. Quota reduced by 15%.',
-  boss_quicksand:'An empty landing halves your score and costs a nudge.',
+  boss_quicksand:'Empty tile: half this roll’s score and lose one nudge if available.',
   boss_parity_lock:'Snakes starting on even tiles are disabled.'
 };
 function render(){
@@ -436,10 +436,15 @@ function render(){
   text('boss-kind',bossLabel+(run.shuffle?' · Shifting Table':''));
   text('boss-name',boss.name);
   const finale=run.shuffle&&run.stage<6?activeBoss({...run,stage:8}):undefined;
-  const forecast=finale&&finale.id!==boss.id?'Final: '+finale.name+' · '+(bossRules[finale.id]??finale.rule):'';
   text('boss-rule',bossRules[boss.id]??boss.rule);
-  el('forecast').hidden=!forecast;
-  text('forecast',forecast);
+  const forecast=el<HTMLDetailsElement>('forecast');
+  if(finale&&finale.id!==boss.id){
+    if(forecast.hidden||forecast.dataset.boss!==finale.id)forecast.open=true;
+    forecast.dataset.boss=finale.id;
+    forecast.hidden=false;
+    text('forecast-name','Final boss: '+finale.name);
+    text('forecast-rule',bossRules[finale.id]??finale.rule);
+  }else forecast.hidden=true;
   document.querySelector<HTMLImageElement>('.seal')!.src=icon(boss.id);
   button('restart').disabled=button('menu-home').disabled=!!fastForward;
   button('trace').disabled=!!fastForward || run.phase!=='board';
@@ -686,7 +691,7 @@ button('trace').onclick=()=>{tracing=!tracing;hovered=undefined;button('trace').
 button('speed').onclick=()=>{speed=speed===4?1:speed*2;persist('speed',String(speed));applySettings()};
 button('menu-help').onclick=button('help').onclick=()=>{
   uiSound('select');
-  html('content','<h2 id="dialog-title">The great circuit</h2><img class="art" alt="" src="'+import.meta.env.BASE_URL+'assets/pixel/serpent.svg"><p><b>Beat the quota, not the board.</b> Each step earns 3 points. Ladders add points. Snakes multiply them. Both can trigger twice per roll.</p><p>Keep the die or spend a nudge to adjust it by one. Each roll banks its own points × multiplier. Ten links double the multiplier. Reaching the crown ends the blind early with 50 bonus points.</p><p>After a clear, buy links by picking a start and an end tile. Wire exits to other entries. Buy loaded dice to narrow the possible faces, then switch freely before rolling. Beat three blinds in each of three antes.</p><p><kbd>Space</kbd> roll, keep or skip · <kbd>← →</kbd> pick nudges · <kbd>Enter</kbd> select · <kbd>Esc</kbd> cancel placement. Turn on Trace to highlight reachable chains.</p><p>Controller: D-pad or left stick to move, A to select, B to go back. Use left or right to change a board or difficulty.</p>');
+  html('content','<h2 id="dialog-title">The great circuit</h2><img class="art" alt="" src="'+import.meta.env.BASE_URL+'assets/edition/lab-route.svg"><p><b>Beat the quota, not the board.</b> Each step earns 3 points. Ladders add points. Snakes multiply them. Both can trigger twice per roll.</p><p>Keep the die or spend a nudge to adjust it by one. Each roll banks its own points × multiplier. Ten links double the multiplier. Reaching the crown ends the blind early with 50 bonus points.</p><p>After a clear, buy links by picking a start and an end tile. Wire exits to other entries. Buy loaded dice to narrow the possible faces, then switch freely before rolling. Beat three blinds in each of three antes.</p><p><kbd>Space</kbd> roll, keep or skip · <kbd>← →</kbd> pick nudges · <kbd>Enter</kbd> select · <kbd>Esc</kbd> cancel placement. Turn on Trace to highlight reachable chains.</p><p>Controller: D-pad or left stick to move, A to select, B to go back. Use left or right to change a board or difficulty.</p><p><a href="./lab.html">Practice a single decision in Circuit Lab</a>.</p>');
   dialog.showModal();
 };
 button('menu-options').onclick=button('options').onclick=()=>{

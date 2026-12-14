@@ -53,6 +53,7 @@
           </div>
           <nav class="menu-tools" aria-label="Game library">
             <button id="menu-help">How to play</button>
+            <a id="menu-lab" href="./lab.html">Circuit Lab</a>
             <a id="menu-codex" href="./codex.html">Codex</a>
             <button id="menu-records">Records</button>
             <button id="menu-options">Settings</button>
@@ -110,7 +111,7 @@
           <img class="seal" src="./assets/edition/boss-short-board.svg" alt="" width="48" height="48">
           <div><span id="boss-kind"></span><b id="boss-name"></b><p id="boss-rule"></p></div>
         </section>
-        <p id="forecast" hidden></p>
+        <details id="forecast" hidden open><summary id="forecast-name">Final boss</summary><p id="forecast-rule"></p></details>
         <div class="line seed"><button id="seed" title="Copy seed"></button><a href="./codex.html">Codex</a><button id="restart">New run</button></div>
       </aside>
     </main>

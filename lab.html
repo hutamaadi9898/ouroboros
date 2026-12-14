@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171c">
+  <title>Circuit Lab · Ouroboros</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/edition/coil.svg">
+  <link rel="preload" href="./assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+  <header>
+    <a class="back" href="./" aria-label="Back to the menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
+      <span>Menu</span>
+    </a>
+    <nav aria-label="Practice puzzles">
+      <a href="#route">Chains</a>
+      <a href="#nudge">Nudges</a>
+      <a href="#odd-tax">Odd Tax</a>
+    </nav>
+  </header>
+  <main>
+    <section class="guide" aria-labelledby="lab-title">
+      <div>
+        <h1 id="lab-title">Circuit Lab</h1>
+        <p>Practice a turn without changing your run.</p>
+      </div>
+      <img id="diagram" width="320" height="200" alt="">
+      <p id="rule"></p>
+      <details id="scoring">
+        <summary>How scoring works</summary>
+        <p></p>
+      </details>
+    </section>
+    <section class="turn" aria-labelledby="puzzle-title">
+      <h2 id="puzzle-title" tabindex="-1"></h2>
+      <div class="setup">
+        <span>Start on tile <b id="tile"></b></span>
+        <span><span class="die" aria-hidden="true" id="die"></span>Rolled <b id="face"></b></span>
+      </div>
+      <p id="prompt"></p>
+      <div id="choices" role="group" aria-labelledby="prompt" aria-describedby="rule"></div>
+      <div id="outcome">
+        <div id="feedback" role="status" aria-atomic="true"></div>
+        <div class="actions">
+          <button id="retry" hidden>Try again</button>
+          <a id="next" href="#nudge">
+            <span>Next puzzle</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to try these puzzles.</noscript>
+    </section>
+  </main>
+  <script type="module" src="/src/lab.ts"></script>
+</body>
+</html>

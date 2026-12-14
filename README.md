@@ -32,4 +32,6 @@ See the [PRD overview](docs/00-prd-overview.md), [art direction](DESIGN.md), [im
 
 The game’s **Field Codex** is also available at `/codex.html`. It distinguishes the playable content from the full design catalog and includes the original icons and cover art.
 
+**Circuit Lab** is available from the title menu. It teaches chains, nudges, and Odd Tax in three replayable turns with illustrated routes and scores calculated by the game engine. Practice does not change the current run. See the [playability research notes](docs/18-playability-research.md).
+
 New runs can use **Classic** or **Pit of Vipers**. The shop offers alternate dice, and the local career panel records feats without sending any data. Daily mode is repeatable local practice, not a leaderboard. See [Cloudflare playtest setup](docs/14-cloudflare-playtest.md) for optional hosting.

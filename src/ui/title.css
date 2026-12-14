@@ -6,7 +6,7 @@
 #wordmark{color:var(--ink);line-height:0}
 #wordmark svg{display:block;width:100%;height:auto}
 .subtitle{margin-top:12px;font:600 clamp(16px,1.7vw,22px)/1.3 var(--sans);color:var(--muted)}
-.menu-buttons{margin-top:clamp(36px,7svh,84px);width:min(100%,420px)}
+.menu-buttons{container-type:inline-size;margin-top:clamp(36px,7svh,84px);width:min(100%,420px)}
 .menu-buttons .menu-major{
   position:relative;
   display:flex;
@@ -41,6 +41,12 @@
 .menu-pair button{padding:0;font-size:clamp(16px,1.55vw,20px)}
 .menu-tools{gap:8px;justify-content:space-between;padding-top:18px;border-top:1px solid var(--rule)}
 .menu-tools :is(button,a){padding:0;color:var(--muted);font-size:clamp(14px,1.15vw,16px);font-weight:550}
+@container(max-width:386px){
+  .menu-tools{display:grid;grid-template-columns:max-content 1fr max-content;gap:0 8px}
+  #menu-options{grid-column:3;justify-self:end}
+  #menu-help,#menu-records{justify-self:start}
+  #menu-codex{justify-self:end}
+}
 .menu-buttons :is(button,a):not(.menu-major):hover{color:var(--accent)}
 .loading-piece{display:grid;justify-items:center;gap:16px;width:min(100%,320px);text-align:center}
 .loading-piece h1{font:normal 54px/.9 var(--display);text-transform:uppercase}
@@ -69,7 +75,8 @@
 }
 @media(max-height:635px) and (max-width:535px){
   .intro{padding-block:14px}
-  #title-art{width:min(82%,40svh)}
+  #title-art{width:min(82%,39svh)}
+  .intro:has(#menu-continue:not([hidden])) #title-art{width:min(78%,34svh)}
   .subtitle{font-size:15px}
   .menu-buttons{margin-top:18px}
   .menu-pair{margin:4px 0 7px}

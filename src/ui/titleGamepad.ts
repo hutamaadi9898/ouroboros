@@ -17,7 +17,7 @@ function command(pad:Gamepad, held:boolean):Command|undefined {
 }
 
 function controls(root:HTMLElement) {
-  return Array.from(root.querySelectorAll<HTMLElement>('button:enabled,a[href],input:enabled,select:enabled'))
+  return Array.from(root.querySelectorAll<HTMLElement>('button:enabled,a[href],input:enabled,select:enabled,summary'))
     .filter(el=>el.tabIndex>=0 && el.getClientRects().length && !el.hasAttribute('readonly'));
 }
 
@@ -48,6 +48,26 @@ function moveSelect(input:HTMLSelectElement,step:number){
     input.dispatchEvent(new Event('change',{bubbles:true}));
     break;
   }
+}
+
+function menuTarget(items:HTMLElement[],active:HTMLElement,key:Direction){
+  const rows:HTMLElement[][]=[];
+  for(const item of items){
+    const row=rows.at(-1);
+    if(row&&row[0].offsetTop===item.offsetTop)row.push(item);
+    else rows.push([item]);
+  }
+  const index=rows.findIndex(row=>row.includes(active));
+  const row=rows[index];
+  const step=key==='ArrowRight'||key==='ArrowDown'?1:-1;
+  if(key==='ArrowLeft'||key==='ArrowRight'){
+    if(row.length===1)return rows[1].at(step===1?-1:0);
+    return row[(row.indexOf(active)+step+row.length)%row.length];
+  }
+  const next=rows[(index+step+rows.length)%rows.length];
+  if(row.length===1)return next[0];
+  const column=row.indexOf(active)/(row.length-1);
+  return next[Math.round(column*(next.length-1))];
 }
 
 function navigate(key:Command){
@@ -83,14 +103,7 @@ function navigate(key:Command){
   }
   if(!origin){active.focus();return}
   if(menu && !dialog){
-    const index=items.indexOf(active);
-    const targets={
-      ArrowDown:[1,3,5,0,0,0,0],
-      ArrowUp:[3,0,0,1,1,2,2],
-      ArrowLeft:[1,2,1,6,3,4,5],
-      ArrowRight:[2,2,1,4,5,6,3]
-    };
-    items[targets[key][index]]?.focus();
+    menuTarget(items,active,key)?.focus();
     return;
   }
   if(active.dataset.tile){
