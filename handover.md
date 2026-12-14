@@ -36,3 +36,5 @@
 - Next milestone: add meaningful shop/dice variety and an alternate board, then validate on actual phone and integrated-GPU hardware with human playtesters.
 
 - Second iteration: integrated Standard, Loaded Evens and Loaded Odds into the shop, equip controls and odds previews; added local career summaries and eight feats; included a repeatable browser measurement script and a validated Wrangler static-asset playtest configuration. No Worker was deployed.
+
+- Art pass: replaced the painterly cover with hand-authored pixel drawings, rebuilt the board renderer and controls around a printed tabletop look, and retained the existing game rules. Checked photos of the running game at 320, 390, and 1280 pixels; all six production Playwright tests and 187 headless tests passed. The new look is not a runtime dependency on any design skill or external font service.

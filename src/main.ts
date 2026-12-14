@@ -208,7 +208,7 @@ function render(){
   let tip='';
   if(guide && run.stage===0 && !fastForward) {
     if(run.phase==='shop' && run.gold>=4 && !run.links.some(link=>link.from===28)) tip='Try a Garden Adder from 28 to 6 to extend your chain.';
-    else if(run.rolls===6) tip=run.pending===null?'Roll the die to begin. Aim for the cyan ladder on tile 3.':'Keep the 2. The snake multiplies your score and sends you to another ladder.';
+    else if(run.rolls===6) tip=run.pending===null?'Roll the die to begin. Aim for the brass ladder on tile 3.':'Keep the 2. The snake multiplies your score and sends you to another ladder.';
     else if(run.rolls===5 && run.tile===28) tip=run.pending===null?'Roll again. You can steer the result by one space.':'Choose +1 to reach the ladder at 31. Nudges refresh each round.';
   }
   el('tip').hidden=!tip;
@@ -395,7 +395,7 @@ for(let tile=1;tile<=100;tile++){
 button('trace').onclick=()=>{tracing=!tracing;hovered=undefined;button('trace').setAttribute('aria-pressed',String(tracing));draw()};
 button('speed').onclick=()=>{speed=speed===4?1:speed*2;persist('speed',String(speed));applySettings()};
 button('help').onclick=()=>{
-  html('content','<h2 id="dialog-title">The great circuit</h2><img class="art" alt="" src="'+import.meta.env.BASE_URL+'assets/ouroboros-key-art.webp"><p><b>Beat the quota, not the board.</b> Each step earns 3 points. Ladders add points. Snakes multiply them. Both can trigger twice per roll.</p><p>Keep the die or spend a nudge to adjust it by one. Each roll banks its own points × multiplier. Ten links double the multiplier. Reaching the crown ends the blind early with 50 bonus points.</p><p>After a clear, buy links by picking a start and an end tile. Wire exits to other entries. Buy loaded dice to narrow the possible faces, then switch freely before rolling. Beat three blinds in each of three antes.</p><p><kbd>Space</kbd> roll, keep or skip · <kbd>← →</kbd> pick nudges · <kbd>Enter</kbd> select · <kbd>Esc</kbd> cancel placement. Turn on Trace to highlight reachable chains.</p>');
+  html('content','<h2 id="dialog-title">The great circuit</h2><img class="art" alt="" src="'+import.meta.env.BASE_URL+'assets/pixel/serpent.svg"><p><b>Beat the quota, not the board.</b> Each step earns 3 points. Ladders add points. Snakes multiply them. Both can trigger twice per roll.</p><p>Keep the die or spend a nudge to adjust it by one. Each roll banks its own points × multiplier. Ten links double the multiplier. Reaching the crown ends the blind early with 50 bonus points.</p><p>After a clear, buy links by picking a start and an end tile. Wire exits to other entries. Buy loaded dice to narrow the possible faces, then switch freely before rolling. Beat three blinds in each of three antes.</p><p><kbd>Space</kbd> roll, keep or skip · <kbd>← →</kbd> pick nudges · <kbd>Enter</kbd> select · <kbd>Esc</kbd> cancel placement. Turn on Trace to highlight reachable chains.</p>');
   dialog.showModal();
 };
 button('options').onclick=()=>{
