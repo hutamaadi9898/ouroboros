@@ -38,7 +38,24 @@ const resumed=loadRun();
 let sessionId=(resumed && read('session')) || randomSeed()+randomSeed();
 let hasRun=resumed!==null;
 let run = resumed ?? initial(guide ? tutorialSeed : randomSeed());
-let detail = run.phase==='shop'?(shopLinkSpent(run)?'Bronze link used. Buy dice or start the next blind.':'Pick a link, then two tiles.'):'Reach the quota before your rolls run out.';
+function quotaHint(){
+  const target=quota(run);
+  if(run.total<target)return fmt(target-run.total)+' points to clear this blind.';
+  if(run.stage===8)return 'Quota met. Finish the circuit or chase a record.';
+  if(run.total<2*target)return 'Quota met. Reach '+fmt(2*target)+' for +1 gold.';
+  if(run.total<5*target)return '+1 gold secured. Reach '+fmt(5*target)+' for +2.';
+  return 'Maximum bonus secured: +2 gold.';
+}
+let detail = run.phase==='shop'?(shopLinkSpent(run)?'Bronze link used. Buy dice or start the next blind.':'Pick a link, then two tiles.'):quotaHint();
+type Receipt={session:string,stage:number,total:number,score:number,points:number,mult:number,chain:number};
+function restoreReceipt():Receipt|undefined{
+  try{
+    const data:Receipt=JSON.parse(read('receipt')??'null');
+    if(data?.session!==sessionId || data.stage!==run.stage || data.total!==run.total)return;
+    if([data.score,data.points,data.mult,data.chain].every(n=>Number.isFinite(n)&&n>=0)&&data.score<=data.total)return data;
+  }catch{return}
+}
+let receipt=restoreReceipt();
 let tracing = false;
 let held = false;
 let hovered:number|undefined;
@@ -52,8 +69,65 @@ let point:typeof import('./scenes/BoardScene').point;
 const menu=el('title-menu');
 const app=el('app');
 let usingKeyboard=false;
+let pointerX=-1,pointerY=-1;
+let moving:PointerEvent|undefined;
+function trackPointer(e:PointerEvent){
+  moving=e.pointerType!=='touch' && (e.clientX!==pointerX||e.clientY!==pointerY)?e:undefined;
+  pointerX=e.clientX;pointerY=e.clientY;
+}
 document.addEventListener('keydown',()=>{usingKeyboard=true},true);
-document.addEventListener('pointerdown',()=>{usingKeyboard=false},true);
+document.addEventListener('pointerdown',e=>{usingKeyboard=false;trackPointer(e)},true);
+document.addEventListener('pointermove',trackPointer,true);
+const motions=new Set<Animation>();
+function animate(node:HTMLElement,frames:Keyframe[],duration:number,delay=0){
+  if(prefs.reduced || typeof node.animate!=='function')return;
+  const motion=node.animate(frames,{duration,delay,easing:'cubic-bezier(.21,.84,.33,1)'});
+  motions.add(motion);
+  motion.onfinish=motion.oncancel=()=>motions.delete(motion);
+}
+function stopMotion(){
+  for(const motion of motions)motion.cancel();
+  motions.clear();
+  el('popup').classList.remove('pulse');
+}
+function bankMotion(value:number){
+  if(prefs.reduced)return;
+  const popup=el('popup');
+  const total=el('total');
+  const end=total.getBoundingClientRect();
+  const tile=tiles.get(run.tile)!.getBoundingClientRect();
+  const finishX=end.left+end.width/2,finishY=end.top+end.height/2;
+  const startX=tile.left+tile.width/2,startY=tile.top+tile.height/2;
+  const travel=startY>0&&startY<innerHeight&&finishY>0&&finishY<innerHeight;
+  if(travel){
+    const pos=point(run.tile);
+    popup.style.left=pos.x/10+'%';
+    popup.style.top=pos.y/10+'%';
+    popup.textContent='+'+fmt(value);
+    animate(popup,[
+      {opacity:1,transform:'translate(0,0) scale(1)'},
+      {opacity:.95,offset:.64},
+      {opacity:0,transform:'translate('+(finishX-startX)+'px,'+(finishY-startY)+'px) scale(.6)'}
+    ],215);
+  }
+  animate(total,[{transform:'scale(1)'},{transform:'scale(1.075)',offset:.35},{transform:'scale(1)'}],155,travel?100:0);
+}
+function renderReceipt(){
+  const row=el('receipt');
+  row.hidden=!receipt;
+  if(!receipt)return;
+  const {points,mult,score,chain}=receipt;
+  row.innerHTML='<span>Last roll · '+fmt(points)+' × '+factor(mult)+(chain?' · '+plural(chain,'link'):'')+'</span><b>+'+fmt(score)+'</b>';
+}
+function showBoardAfterSelection(){
+  const board=el('surface');
+  const rect=board.getBoundingClientRect();
+  if(rect.top<0 || rect.bottom>innerHeight){
+    const header=el('meter').getBoundingClientRect();
+    const y=header.top<rect.top&&rect.bottom-header.top<innerHeight-100?header.top-50:rect.top-8;
+    window.scrollBy({top:y,behavior:'instant'});
+  }
+}
 function focusAction(id:string){
   if(usingKeyboard) button(id)?.focus();
 }
@@ -76,6 +150,7 @@ function titleAction(){
   return button(hasRun?'menu-continue':'menu-start');
 }
 export function openTitle(){
+  stopMotion();
   applySettings();
   app.hidden=true;
   menu.hidden=false;
@@ -90,6 +165,7 @@ export function openTitle(){
   }
   window.scrollTo(0,0);
   if(usingKeyboard) titleAction().focus({preventScroll:true});
+  animate(el('title-art'),[{opacity:.8,transform:'translateY(-6px) rotate(-2deg)'},{opacity:1,transform:'none'}],205);
 }
 async function enterBoard(create?:()=>void){
   uiSound('transition');
@@ -228,6 +304,7 @@ function draw(){
     const label='Tile '+tile+(tile===run.tile?', your token':'')+(tile===goal?', goal':'')+(inactive?', snake disabled by the Odd Tax':outgoing?', '+outgoing.kind+' to '+outgoing.to:'')+(legal?', valid destination':'')+(chance?', '+oddsLabel+' chance':'');
     if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
     btn.classList.toggle('pick',from===tile);
+    btn.classList.toggle('inspect',hovered===tile);
     btn.classList.toggle('muted',tile>goal);
     btn.classList.toggle('destination',legal);
     if(chance)btn.dataset.odds=oddsLabel;
@@ -274,6 +351,7 @@ function diceRow(mode:'buy'|'equip'){
         run=equipDie(run,d.id);held=false;hovered=undefined;
         detail=d.name+' equipped. Trace shows possible landings.';
         save();render();focusAction('roll');tell(detail);
+        if(!usingKeyboard&&el('total').getBoundingClientRect().top<0)window.scrollTo(0,0);
       };
     }
     row.append(btn);
@@ -317,8 +395,19 @@ function profile(expanded=false){
   }
   el('content').append(list);
 }
+const bossRules:Record<string,string>={
+  boss_short_board:'Tile 75 ends the blind.',
+  boss_heavy_dice:'Rolls lose 1, down to a minimum of 1.',
+  boss_chain_dampener:'Only six links per roll. No Overdrive.',
+  boss_short_fuse:'Four rolls. Quota reduced by 15%.',
+  boss_quicksand:'An empty landing halves your score and costs a nudge.',
+  boss_parity_lock:'Snakes starting on even tiles are disabled.'
+};
 function render(){
+  stopMotion();
+  const previous=action.dataset.phase;
   applySettings();
+  renderReceipt();
   const ante=Math.floor(run.stage/3)+1;
   text('ante','Ante '+ante+' / 3'+difficulty());
   text('blind',blinds[run.stage%3]);
@@ -328,7 +417,7 @@ function render(){
   text('target',fmt(quota(run)));
   text('rolls',run.rolls);
   text('nudges',run.nudges);
-  text('roll-label',run.rolls===1?'roll left':'rolls left');
+  html('roll-label',(run.rolls===1?'roll':'rolls')+'<span class="remaining"> left</span>');
   text('nudge-label',run.nudges===1?'nudge':'nudges');
   text('position',run.tile);
   text('seed','Seed · '+run.seed);
@@ -337,24 +426,29 @@ function render(){
   meter.setAttribute('aria-valuemax',String(quota(run)));
   meter.setAttribute('aria-valuenow',String(Math.min(run.total,quota(run))));
   meter.querySelector('i')!.style.width=pct+'%';
-  text('score-title',pct>=100?'Quota met ✓':'Round total');
+  text('score-title',pct>=100?'Quota met':'Round total');
+  document.querySelector('.bank')!.classList.toggle('cleared',pct>=100);
+  document.querySelector('.score')!.classList.toggle('long',run.total>=10000);
+  document.querySelector('.score')!.classList.toggle('dense',run.total>=1000);
+  el('boss').classList.toggle('active',run.phase==='board'&&run.stage%3===2);
   const boss=activeBoss(run.phase==='shop'?advance(run):run);
   const bossLabel=run.phase==='board'&&run.stage%3===2?'Active boss':finished()?'Last boss':'Upcoming boss';
   text('boss-kind',bossLabel+(run.shuffle?' · Shifting Table':''));
   text('boss-name',boss.name);
   const finale=run.shuffle&&run.stage<6?activeBoss({...run,stage:8}):undefined;
-  const rule=(id:string,copy:string)=>id==='boss_parity_lock'?'Snakes starting on even tiles are disabled.':copy;
-  const forecast=finale&&finale.id!==boss.id?' Final: '+finale.name+' · '+rule(finale.id,finale.rule):'';
-  text('boss-rule',rule(boss.id,boss.rule)+(boss.id==='boss_chain_dampener'?' Add links near exits to trigger again next roll.':'')+forecast);
+  const forecast=finale&&finale.id!==boss.id?'Final: '+finale.name+' · '+(bossRules[finale.id]??finale.rule):'';
+  text('boss-rule',bossRules[boss.id]??boss.rule);
+  el('forecast').hidden=!forecast;
+  text('forecast',forecast);
   document.querySelector<HTMLImageElement>('.seal')!.src=icon(boss.id);
   button('restart').disabled=button('menu-home').disabled=!!fastForward;
   button('trace').disabled=!!fastForward || run.phase!=='board';
   button('trace').setAttribute('aria-pressed',String(tracing));
   let tip='';
   if(guide && run.stage===0 && !fastForward) {
-    if(run.phase==='shop' && run.gold>=4 && !run.links.some(link=>link.from===28)) tip='A snake adds a multiplier. Connect a ladder’s top to another ladder’s foot.';
-    else if(run.rolls===6) tip=run.pending===null?'Beat 220 points in six rolls. Ladders add points and snakes multiply them.':'Keep the 2. The snake multiplies your score and sends you to another ladder.';
-    else if(run.rolls===5 && run.tile===28) tip=run.pending===null?'Roll again. You can steer the result by one space.':'Choose +1 to reach the ladder at 31. Nudges refresh each round.';
+    if(run.phase==='shop' && run.gold>=4 && !run.links.some(link=>link.from===28)) tip='Link a ladder’s top to another ladder’s foot.';
+    else if(run.rolls===6) tip=run.pending===null?'Reach 220. Ladders add points, snakes multiply them.':'Keep the 2 to ride the snake into a second ladder.';
+    else if(run.rolls===5 && run.tile===28) tip=run.pending===null?'Spend a nudge to steer the next roll by one space.':'Choose +1 to reach the ladder at 31. Nudges refresh each round.';
   }
   el('tip').hidden=!tip;
   if(tip){
@@ -362,11 +456,13 @@ function render(){
     button('skip-guide').onclick=endGuide;
   }
   if(fastForward){
+    action.dataset.command='moving';
     action.innerHTML='<div><span class="cap">Resolving</span><h2 id="move">Walking…</h2></div><button id="skip">Skip ⇥</button><p id="readout"></p>';
     button('skip').onclick=()=>fastForward?.();
     return;
   }
   action.dataset.phase=run.phase;
+  action.dataset.command=run.phase==='board'?(run.pending===null?'roll':'choose'):run.phase;
   if(run.phase==='board'){
     if(run.pending===null) {
       action.innerHTML=dieCard(null)+'<button class="primary" id="roll">Roll die</button><p id="hint"></p>';
@@ -383,8 +479,8 @@ function render(){
       }
       button('roll').onclick=()=>dispatchRoll();
       const die=action.querySelector<HTMLElement>('.dice')!;
-      die.onpointerenter=()=>{held=true;draw()};
-      die.onpointerleave=()=>{held=false;draw()};
+      die.onpointermove=e=>{if(e===moving&&!held){held=true;draw()}};
+      die.onpointerleave=()=>{if(held){held=false;draw()}};
     } else {
       const options=([-1,0,1] as const).map(v=>{
         const candidate=commit(run,v)?.result;
@@ -395,7 +491,7 @@ function render(){
         const value=Number(btn.dataset.nudge) as -1|0|1;
         const preview=()=>{if(!btn.disabled){nudge=value;draw()}};
         btn.onfocus=preview;
-        btn.onpointerenter=preview;
+        btn.onpointermove=e=>{if(e===moving&&nudge!==value)preview()};
         btn.onpointerleave=()=>{nudge=0;draw()};
         btn.onclick=()=>play(value);
       });
@@ -413,19 +509,21 @@ function render(){
         detail=shop?'Select a free start tile, then a tile 8–30 spaces '+(shop==='ladder'?'higher.':'lower.'):'Select a piece to place it on the board.';
         render();
         if(shop && usingKeyboard)tiles.get(focusTile)?.focus();
+        else if(shop)showBoardAfterSelection();
         if(!shop)focusAction(kind);
       };
     }
     button('next').onclick=()=>{
       uiSound('transition');
       endGuide();shop=undefined;from=undefined;
-      run=advance(run);
+      run=advance(run);receipt=undefined;
       detail='New blind. Your links carry over.';
       save();render();focusAction('roll');tell(detail);
+      if(!usingKeyboard)window.scrollTo(0,0);
     };
   } else {
     const outcome=run.phase==='won'?'Circuit complete':'Circuit broken';
-    const recap=run.phase==='won'?'All nine blinds cleared.':fmt(quota(run)-run.total)+' points short of the quota.';
+    const recap=fmt(run.total)+' / '+fmt(quota(run))+' points';
     action.innerHTML='<div class="run-result"><img src="'+icon('run-'+run.phase)+'" alt="" width="96" height="64"><div><h2>'+outcome+'</h2><p>'+recap+'</p></div></div>'+
       '<p>Ante '+ante+' · Best chain: '+plural(run.maxChain,'link')+' · '+plural(run.draws,'roll')+(run.shuffle?' · Shifting Table':'')+'</p>'+
       '<button class="primary" id="again">Replay this seed</button><button id="fresh">New run</button>';
@@ -437,13 +535,17 @@ function render(){
     button('fresh').onclick=()=>start(randomSeed(),run.boardId,run.coilRank,run.singleLink,run.shuffle);
   }
   draw();
+  const die=action.querySelector<HTMLElement>('.die');
+  if(die)animate(die,[{transform:'rotate(-12deg) scale(.88)'},{transform:'rotate(0deg) scale(1)'}],165);
+  else if(previous&&previous!==run.phase)animate(action,[{opacity:.65},{opacity:1}],140);
 }
 function start(seed:string,boardId:BoardId='brd_classic',coilRank:CoilRank=1,singleLink=false,shuffle=false){
-  endGuide();fastForward=undefined;shop=undefined;from=undefined;nudge=0;hovered=undefined;held=false;
+  endGuide();receipt=undefined;fastForward=undefined;shop=undefined;from=undefined;nudge=0;hovered=undefined;held=false;
   sessionId=randomSeed()+randomSeed();
   persist('session',sessionId);
   run=initial(seed,boardId,coilRank,singleLink,shuffle);detail=boardId==='brd_vipers'?'Pit of Vipers · Aim for the ladder at 4, then 16.':'Reach the quota before your rolls run out.';
   save();render();focusAction('roll');tell('New run. Small Blind.');
+  if(!usingKeyboard)window.scrollTo(0,0);
 }
 function shopNote(gold:number){
   const tip=guide&&run.stage===0?'Try an Adder from 28 to 6.':
@@ -487,24 +589,25 @@ function play(change:-1|0|1){
   const charges=new Map<string,number>();
   const oldGold=run.gold;
   let frame=0,index=0,tile=run.tile,progress=0,previous=performance.now(),links=0;
-  const finish=()=>{
+  const finish=(skip=false)=>{
     cancelAnimationFrame(frame);
     fastForward=undefined;
     run=next;recordProgress(sessionId,run,result.score);nudge=0;hovered=undefined;
-    const receipt=fmt(result.points)+' × '+factor(result.mult)+' → +'+fmt(result.score);
-    detail=receipt+' · '+plural(result.chain,'link');
-    if(run.phase==='shop')detail=shopNote(run.gold-oldGold)+' '+receipt;
+    receipt={session:sessionId,stage:run.stage,total:run.total,points:result.points,mult:result.mult,score:result.score,chain:result.chain};
+    persist('receipt',JSON.stringify(receipt));
+    detail=run.phase==='shop'?shopNote(run.gold-oldGold):quotaHint();
     synth.play(run.phase==='lost'?'loss':run.phase==='board'?'bank':'clear');
-    save();render();tell(detail+' · Round total '+run.total);
+    save();render();tell('Banked '+result.score+' · Round total '+run.total+' · '+detail);
     focusAction(run.phase==='board'?'roll':run.phase==='shop'?'next':'again');
-    floating(run.tile,'+'+fmt(result.score));
+    if(!skip)bankMotion(result.score);
   };
-  if(prefs.reduced){finish();return}
-  fastForward=finish;
+  if(prefs.reduced){finish(true);return}
+  const skip=()=>finish(true);
+  fastForward=skip;
   render();
   focusAction('skip');
   const tick=(time:number)=>{
-    if(fastForward!==finish)return;
+    if(fastForward!==skip)return;
     const e=result.events[index];
     if(!e){finish();return}
     if(progress===0){
@@ -564,7 +667,7 @@ for(let tile=1;tile<=100;tile++){
     focusTile=tile;btn.tabIndex=0;hovered=tile;draw();
   };
   btn.onblur=btn.onpointerleave=()=>{hovered=undefined;draw()};
-  btn.onpointermove=e=>{if(e.pointerType!=='touch'&&hovered!==tile){hovered=tile;draw()}};
+  btn.onpointermove=e=>{if(e===moving&&hovered!==tile){hovered=tile;draw()}};
   btn.onclick=()=>select(tile);
   btn.onkeydown=e=>{
     const shift:Record<string,number[]>={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
@@ -596,7 +699,7 @@ button('menu-options').onclick=button('options').onclick=()=>{
     input.onchange=()=>{
       prefs[key]=input.checked;persist(key,input.checked?'yes':'no');applySettings();
       if(key==='muted'||key==='ambience')synth.unlock();
-      if(prefs.reduced)fastForward?.();
+      if(prefs.reduced){stopMotion();fastForward?.()}
       draw();
     };
   }

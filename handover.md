@@ -44,3 +44,5 @@
 - Provider deployment is not part of this checkpoint. The independent reviews cover the browser slice. Actual device timing, listening and player persistence remain to be verified using the playtest protocol.
 
 - Added optional Shifting Table: seeded boss pairings, explicit final-boss forecast, and tested route adaptation to Odd Tax. Added standard-layout controller support with synthetic tests only, plus board and result portraits. Existing defaults and saves were preserved. Physical controller behavior is unconfirmed.
+
+- Modern HUD checkpoint after owner rejection of the decorative title: coral serpent print, asymmetric title, quieter score ledger, contextual rule alert, persistent last-roll receipt, editorial Codex, and link/pawn/score animations tied to real actions. 100-state viewport matrix passed; reviewer decisions and remaining issues are in docs/17-interface-review.md. A voluntary, separately tested practice mode is the next checkpoint.

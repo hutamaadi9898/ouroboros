@@ -1,28 +1,41 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0d1017">
-<title>Field Codex · Ouroboros</title>
-<link rel="icon" type="image/svg+xml" href="./assets/pixel/emblem.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171c">
+  <title>Field Codex · Ouroboros</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/edition/coil.svg">
+  <link rel="preload" href="./assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-<main>
-<header class="hero">
-<a class="return" href="./">← Back to the menu</a>
-<p class="kicker">OUROBOROS · FIELD MANUAL</p>
-<h1>Field Codex</h1>
-<p>Read the pieces, see what’s playable, and plan the next circuit.</p>
-</header>
-<section aria-label="Find catalog entries" class="controls">
-<label>Search <input id="query" type="search" placeholder="e.g. ladder, gravity, glyph"></label>
-<label>Category <select id="category"></select></label>
-<label class="filter"><input type="checkbox" id="playable"> Playable now</label>
-</section>
-<p class="result" id="result" role="status"></p>
-<section aria-label="Catalog entries" id="cards" class="cards"></section>
-</main>
-<script type="module" src="/src/codex.ts"></script>
+  <main id="top">
+    <div class="index-tools">
+      <header>
+        <a class="return" href="./">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
+          Back to the menu
+        </a>
+        <img class="print" src="./assets/edition/coil.svg" width="126" height="112" alt="">
+        <h1>Field Codex</h1>
+        <p id="coverage">Playable entries appear first.</p>
+      </header>
+      <section aria-label="Find catalog entries" class="controls">
+        <label class="search">
+          <span>Search</span>
+          <input id="query" type="search" placeholder="Ladder, gravity, glyph…" autocomplete="off">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.5"/><path d="m11.5 11.5 5 5"/></svg>
+        </label>
+        <label class="category"><span>Category</span><select id="category"></select></label>
+        <label class="filter"><input type="checkbox" id="playable"> Playable now</label>
+      </section>
+    </div>
+    <div class="entries">
+      <p class="result" id="result" role="status"></p>
+      <section aria-label="Catalog entries" id="cards" class="cards"></section>
+      <footer><span>Ouroboros · Field manual</span><a href="#top">Back to top</a></footer>
+    </div>
+  </main>
+  <script type="module" src="/src/codex.ts"></script>
 </body>
 </html>

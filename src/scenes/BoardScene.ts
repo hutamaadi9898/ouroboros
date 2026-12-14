@@ -60,7 +60,8 @@ function path(from:number, to:number, snake:boolean, t:number, offset=0):Point {
 export class BoardScene extends Phaser.Scene {
   private grid!: Phaser.GameObjects.Graphics;
   private track!: Phaser.GameObjects.Graphics;
-  private pawn!: Phaser.GameObjects.Graphics;
+  private contact!: Pen;
+  private pawn!: Phaser.GameObjects.Image;
   private current?:View;
   private lastGoal = -1;
   private lastContrast = false;
@@ -68,8 +69,8 @@ export class BoardScene extends Phaser.Scene {
   create(){
     this.grid=this.add.graphics();
     this.track=this.add.graphics();
-    this.pawn=this.add.graphics();
-    this.drawPawn();
+    this.contact=this.add.graphics();
+    this.pawn=this.makePawn();
     this.game.events.on(Phaser.Core.Events.POST_RENDER,()=>this.game.pause());
     this.scale.on('resize',()=>this.game.resume());
     this.game.canvas.addEventListener('webglcontextrestored',()=>this.game.resume());
@@ -114,13 +115,42 @@ export class BoardScene extends Phaser.Scene {
       }
     }
     const p=point(view.tile);
-    this.pawn.setPosition(p.x,p.y);
+    this.contact.clear();
+    this.pawn.setScale(1).setPosition(p.x,p.y);
   }
   travel(from:number,to:number,snake:boolean,progress:number) {
     if(!this.pawn) return;
     this.game.resume();
-    const p=path(from,to,snake,progress);
-    this.pawn.setPosition(p.x,p.y);
+    const g=this.contact.clear();
+    const linked=this.current?.charges?.size && this.current.tile===from && from!==to;
+    if(!linked || progress>=1){
+      const p=path(from,to,snake,progress);
+      this.pawn.setScale(1).setPosition(p.x,p.y);
+      return;
+    }
+    const touchdown=.91;
+    const flight=Math.min(1,progress/touchdown);
+    const p=path(from,to,snake,flight);
+    const lift=4*flight*(1-flight);
+    if(lift>0){
+      g.fillStyle(ink,.42*lift).fillRect(Math.round(p.x)-22,Math.round(p.y)+21,44,8);
+    }
+    const landing=Math.max(0,(progress-touchdown)/(1-touchdown));
+    const press=4*landing*(1-landing);
+    if(press>0){
+      const reach=32+4*Math.round(landing*2);
+      const width=52-reach;
+      const y=p.y+36;
+      const color=this.current?.contrast?ivory:snake?tomato:brass;
+      for(const edge of [2,0]){
+        const weight=6+2*edge;
+        const left=p.x-reach-edge,right=p.x+reach+edge;
+        g.fillStyle(edge?ink:color,press);
+        g.fillRect(left,y-6-edge,width+2*edge,weight).fillRect(left,y-16-edge,weight,10);
+        g.fillRect(right-width-2*edge,y-6-edge,width+2*edge,weight).fillRect(right-weight,y-16-edge,weight,10);
+      }
+    }
+    this.pawn.setScale(1+.07*press,1-.1*press).setPosition(p.x,p.y-8*lift+2.8*press);
   }
   private drawLink(l:Link,alpha:number,bright:boolean) {
     const g=this.track, up=l.kind==='ladder', color=up?brass:tomato;
@@ -183,7 +213,15 @@ export class BoardScene extends Phaser.Scene {
       if(marked)stamp(g,p,crown,5,[ink,brass,plum]);
     }
   }
-  private drawPawn() {
-    stamp(this.pawn,{x:0,y:0},pawn,4,[ink,ivory,plum,brass]);
+  private makePawn() {
+    const key='brass-token';
+    if(!this.textures.exists(key)){
+      const stampPad=this.make.graphics();
+      const width=pawn[0].length*4,height=pawn.length*4;
+      stamp(stampPad,{x:width/2,y:height/2},pawn,4,[ink,ivory,plum,brass]);
+      stampPad.generateTexture(key,width,height).destroy();
+      this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    return this.add.image(0,0,key);
   }
 }

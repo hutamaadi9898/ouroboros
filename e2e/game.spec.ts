@@ -236,3 +236,36 @@ test('standard gamepad: one action per release, title, roll, return and modal na
   await expect(page.locator('#dialog')).toBeHidden();
   await expect(page.locator('#menu-daily')).toBeFocused();
 });
+
+test('last roll remains readable through pointer changes, reload and another choice',async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  await page.locator('#speed').click();
+  await page.locator('#roll').press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#total')).toHaveText('286');
+  await expect(page.locator('#receipt')).toContainText('191 × 1.5');
+  await expect(page.locator('#receipt b')).toHaveText('+286');
+  await page.locator('[data-tile="1"]').hover();
+  await expect(page.locator('#receipt')).toContainText('+286');
+  await page.reload();
+  await page.locator('#menu-continue').click();
+  await expect(page.locator('#hint')).toContainText('Quota met');
+  await expect(page.locator('#receipt')).toContainText('+286');
+  await page.locator('#roll').click();
+  await expect(page.locator('#keep')).toBeVisible();
+  await expect(page.locator('#receipt')).toContainText('+286');
+});
+
+test('short landscape keeps board, score and both commands in view',async ({page})=>{
+  await page.setViewportSize({width:667,height:375});
+  await open(page);
+  await expect(page.locator('#surface')).toBeInViewport({ratio:1});
+  await expect(page.locator('#roll')).toBeInViewport({ratio:1});
+  await expect(page.locator('#total')).toBeInViewport({ratio:1});
+  await expect(page.locator('#tiles .inspect')).toHaveCount(0);
+  await page.locator('#roll').click();
+  await expect(page.locator('#keep')).toBeInViewport({ratio:1});
+  await expect(page.locator('#total')).toBeInViewport({ratio:1});
+  await expect(page.locator('#keep')).toHaveAttribute('data-score','286');
+});

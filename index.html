@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#173a34">
+  <meta name="theme-color" content="#10171c">
   <link rel="icon" href="./assets/pixel/emblem.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/style.css">
@@ -27,9 +27,9 @@
   </script>
 </head>
 <body>
-  <section id="loading" class="box-lid" aria-label="Loading Ouroboros">
+  <section id="loading" class="intro" aria-label="Loading Ouroboros">
     <div class="loading-piece">
-      <img src="./assets/edition/loading.svg" width="144" height="72" alt="">
+      <img src="./assets/edition/die-standard.svg" width="64" height="64" alt="">
       <h1>Ouroboros</h1>
       <div class="loading-track" aria-hidden="true"><i></i></div>
       <p id="loading-copy" role="status">Opening the box…</p>
@@ -38,75 +38,86 @@
       <noscript>Enable JavaScript to play.</noscript>
     </div>
   </section>
-  <main id="title-menu" class="box-lid" hidden>
-    <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <main id="title-menu" class="intro" hidden>
     <div class="title-print">
-      <section class="box-art" aria-label="Ouroboros: The Great Circuit">
-        <img id="title-art" src="./assets/edition/title.svg" alt="" fetchpriority="high" width="480" height="336">
+      <img id="title-art" src="./assets/edition/coil.svg" alt="" fetchpriority="high" width="576" height="512">
+      <section class="title-copy" aria-label="Ouroboros: The Great Circuit">
         <h1 id="wordmark" aria-label="Ouroboros">Ouroboros</h1>
-        <div class="title-ribbon"><img src="./assets/edition/sprig-fruit.svg" width="96" height="48" alt=""><span>The Great Circuit</span><img src="./assets/edition/sprig-fruit.svg" width="96" height="48" alt=""></div>
-      </section>
-      <div class="menu-buttons">
-        <button class="menu-major" id="menu-start"><img src="./assets/edition/menu-play.svg" width="42" height="42" alt=""><span>Start run</span></button>
-        <button class="menu-major" id="menu-continue" hidden><img src="./assets/edition/menu-continue.svg" width="42" height="42" alt=""><span><b id="resume-label">Continue</b><small id="resume-status"></small></span></button>
-        <div class="menu-pair">
-          <button id="menu-new"><img src="./assets/edition/die-standard.svg" width="36" height="36" alt=""><span>Custom run</span></button>
-          <button id="menu-daily"><img src="./assets/edition/menu-daily.svg" width="36" height="36" alt="">Daily practice</button>
+        <p class="subtitle">The Great Circuit</p>
+        <div class="menu-buttons">
+          <button class="menu-major" id="menu-start">Start run</button>
+          <button class="menu-major" id="menu-continue" hidden><span><b id="resume-label">Continue</b><small id="resume-status"></small></span></button>
+          <div class="menu-pair">
+            <button id="menu-new"><span>Custom run</span></button>
+            <button id="menu-daily">Daily practice</button>
+          </div>
+          <nav class="menu-tools" aria-label="Game library">
+            <button id="menu-help">How to play</button>
+            <a id="menu-codex" href="./codex.html">Codex</a>
+            <button id="menu-records">Records</button>
+            <button id="menu-options">Settings</button>
+          </nav>
         </div>
-        <nav class="menu-tools" aria-label="Game library">
-          <button id="menu-help"><img src="./assets/edition/menu-help.svg" width="32" height="32" alt="">How to play</button>
-          <a id="menu-codex" href="./codex.html"><img src="./assets/edition/menu-codex.svg" width="32" height="32" alt="">Codex</a>
-          <button id="menu-records"><img src="./assets/edition/menu-trophy.svg" width="32" height="32" alt="">Records</button>
-          <button id="menu-options"><img src="./assets/edition/menu-settings.svg" width="32" height="32" alt="">Settings</button>
-        </nav>
-      </div>
+      </section>
     </div>
   </main>
   <div id="app" hidden>
     <header>
-      <div class="brand">
-        <img src="./assets/pixel/emblem.svg" alt="">
-        <h1>Ouroboros</h1><span class="subtitle">The Great Circuit</span>
-      </div>
+      <h1>Ouroboros</h1>
       <nav aria-label="Game controls">
-        <button id="menu-home" aria-label="Main menu" title="Main menu"><img src="./assets/edition/menu-home.svg" width="24" height="24" alt=""></button>
+        <button id="menu-home" aria-label="Main menu" title="Main menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
         <button id="speed" aria-label="Animation speed" title="Change speed">1×</button>
-        <button id="help" aria-label="How to play" title="How to play"><img src="./assets/edition/menu-help.svg" width="24" height="24" alt=""></button>
-        <button id="options" aria-label="Settings" title="Settings"><img src="./assets/edition/menu-settings.svg" width="24" height="24" alt=""></button>
+        <button id="help" aria-label="How to play" title="How to play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.24c-1.3.91-2 1.21-2 2.26M12 17v.1"/></svg>
+        </button>
+        <button id="options" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
+        </button>
       </nav>
     </header>
     <main>
       <section class="board-wrap" aria-label="Game board">
         <div class="stage-line">
           <div><span class="cap" id="ante">Ante 1</span><b id="blind">Small Blind</b><span id="layout-name" class="cap">Classic</span></div>
-          <button id="trace" aria-pressed="false" title="Show the paths for all possible rolls"><img src="./assets/edition/menu-trace.svg" width="22" height="22" alt="">Trace</button>
+          <button id="trace" aria-pressed="false" title="Show the paths for all possible rolls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C6 3 18 3 22 12C18 21 6 21 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Trace</button>
         </div>
-        <div class="frame"><i class="pins" aria-hidden="true"></i>
+        <div class="frame">
           <div id="surface">
             <div id="game"></div>
             <div id="tiles" role="group" aria-label="Tiles. Navigate with arrow keys, select with Enter."></div>
             <output id="popup" aria-hidden="true"></output>
           </div>
         </div>
-        <div class="legend"><span><i class="square"></i>Ladder · Points</span><span><i class="diamond"></i>Snake · Mult</span><span><i class="disc"></i>You · <b id="position">1</b></span></div>
+        <div class="legend"><span><i class="square"></i>Ladder +</span><span><i class="diamond"></i>Snake ×</span><span><i class="disc"></i>You: <b id="position">1</b></span></div>
       </section>
       <aside>
-        <section class="bank">
-          <div class="line cap"><span id="score-title">Round total</span><span class="gold"><img src="./assets/pixel/coin.svg" alt=""> <b id="gold">0</b> gold</span></div>
-          <div class="score"><strong id="total">0</strong> <span>/ <b id="target">220</b></span></div>
+        <section class="bank" aria-label="Round score">
+          <div class="score"><strong id="total">0</strong><span>/ <b id="target">220</b></span></div>
+          <span id="score-title">Round total</span>
           <div id="meter" role="progressbar" aria-label="Round quota" aria-valuemin="0"><i></i></div>
-          <div class="line resources"><span><b id="rolls">6</b><span id="roll-label">rolls left</span></span><span><img src="./assets/edition/menu-nudge.svg" width="22" height="22" alt=""><b id="nudges">2</b><span id="nudge-label">nudges</span></span></div>
+          <div class="resources">
+            <span><b id="rolls">6</b> <span id="roll-label">rolls left</span></span>
+            <span><b id="nudges">2</b> <span id="nudge-label">nudges</span></span>
+            <span class="gold"><img src="./assets/pixel/coin.svg" width="18" height="18" alt=""> <b id="gold">0</b> gold</span>
+          </div>
         </section>
         <div class="action" id="action"></div>
+        <output id="receipt" aria-live="off" hidden></output>
         <div id="tip" hidden></div>
-        <div id="boss"><img class="seal" alt=""><div><span class="cap" id="boss-kind"></span><b id="boss-name"></b><p id="boss-rule"></p></div></div>
+        <section id="boss" aria-label="Boss rule">
+          <img class="seal" src="./assets/edition/boss-short-board.svg" alt="" width="48" height="48">
+          <div><span id="boss-kind"></span><b id="boss-name"></b><p id="boss-rule"></p></div>
+        </section>
+        <p id="forecast" hidden></p>
         <div class="line seed"><button id="seed" title="Copy seed"></button><a href="./codex.html">Codex</a><button id="restart">New run</button></div>
       </aside>
     </main>
     <p class="sr" id="announce" role="status"></p>
   </div>
   <div id="storage-alert" role="alert" hidden>Your browser blocked saves. Keep this tab open to finish your run.</div>
-  <dialog id="dialog" aria-labelledby="dialog-title"><form method="dialog"><button aria-label="Close" class="close"><img src="./assets/edition/menu-close.svg" width="26" height="26" alt=""></button></form><div id="content"></div></dialog>
+  <dialog id="dialog" aria-labelledby="dialog-title"><form method="dialog"><button aria-label="Close" class="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form><div id="content"></div></dialog>
   <script type="module" src="/src/ui/titleBoot.ts"></script>
 </body>
 </html>

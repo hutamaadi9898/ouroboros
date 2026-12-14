@@ -31,3 +31,13 @@ The title should feel like the lid, not another dashboard. Put the original serp
 ### Edition asset checks
 
 The title, loader, controls, trophies, active pieces and all dice use project-owned artwork. Artwork for inactive catalog concepts describes the design and is not evidence they are implemented. Ship a new asset only when it serves navigation, tells a gameplay state apart, or adds specific character to a visible screen. In screenshots and browser audits, confirm the icon loaded and that its meaning survives without the icon or color.
+
+## Revision: contemporary arcade readout
+
+The previous title treated every inch as decorated packaging. The owner rejected that look. Keep the original game board and authored pixel pieces, but treat interface chrome as a modern score reader. Quiet canvas, strong alignment, one frame around the physical board rather than a luminous boundary around every item. Read total, quota, remaining turns and the current action in that order. Assign accents by meaning: brass for banked score and commitment, coral for the snake or a blocking rule, ivory for reading. Avoid all-caps labels carrying ordinary instructions.
+
+- **Title:** one strong custom piece of art, not ornate stacking. Show Start or Continue as the primary action; move other actions to a restrained index.
+- **HUD:** a single readable ledger for score and turn resources; one obvious roll or nudge control. Keep an active boss restriction visible before the first roll. Give detail a place to expand rather than inflating the default view.
+- **Codex:** an editorial index of game pieces. Let filters and searching work without forcing the user through matching component boxes. Preserve playful original art at the item level.
+- **Motion:** the physical token and banked score are the focus. Roll, landing, banking and opening a panel can move; labels and inactive chrome should not. Support Skip without leftover effects. Reduced motion preserves the same content and meaning without travel, shake, or flashes.
+- **Audit:** compare the previous and new builds at phone and desktop sizes. Inspect before, mid-motion and after, both normally and with reduced motion. A judge’s score does not override owner feedback. Record which concrete findings were fixed before rerunning.

@@ -2,6 +2,7 @@ import {expect,test} from '@playwright/test';
 test('Codex searches by name and distinguishes current content', async ({page}) => {
   await page.goto('/codex.html');
   await expect(page.getByRole('heading',{name:'Field Codex'})).toBeVisible();
+  await expect(page.locator('#cards article').first().getByText('Playable now',{exact:true})).toBeVisible();
   await page.getByRole('combobox',{name:'Category'}).selectOption('Bosses');
   await page.getByRole('searchbox',{name:'Search'}).fill('Dampener');
   await expect(page.getByRole('heading',{name:'The Dampener'})).toBeVisible();
