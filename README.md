@@ -31,3 +31,5 @@ This repository starts with a playable browser slice of the attached v2 specific
 See the [PRD overview](docs/00-prd-overview.md), the [implementation checklist](plan.md), and the [engineering handover](handover.md).
 
 The game’s **Field Codex** is also available at `/codex.html`. It distinguishes the playable content from the full design catalog and includes the original icons and cover art.
+
+New runs can use **Classic** or **Pit of Vipers**. The shop offers alternate dice, and the local career panel records feats without sending any data. Daily mode is repeatable local practice, not a leaderboard. See [Cloudflare playtest setup](docs/14-cloudflare-playtest.md) for optional hosting.

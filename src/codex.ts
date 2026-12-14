@@ -4,11 +4,11 @@ import snakes from './data/snakes.json';
 import dice from './data/dice.json';
 import bosses from './data/bosses.json';
 import relics from './data/totems_and_glyphs.json';
-import { activeBoss, initial, quotas } from './core/runState';
+import { activeBoss, dice as playableDice, initial, quotas } from './core/runState';
 
 type RawEntry = {id:string; name:string; effect?:string; rarity?:string; tier?:string; rule?:string; special?:string; counterplay?:string; cost?:number};
 type Entry = RawEntry & { category:string; icon:string; playable:boolean };
-const available = new Set(['lad_wooden','snk_garden','die_standard',...quotas.map((_,i) => activeBoss({...initial('codex'),stage:i*3}).id)]);
+const available = new Set(['lad_wooden','snk_garden',...playableDice.map(die => die.id),...quotas.map((_,i) => activeBoss({...initial('codex'),stage:i*3}).id)]);
 const liveHints:Record<string,string> = {
   boss_short_board:'Build low loops so your token stays below tile 75 and you can use all six rolls.',
   boss_heavy_dice:'Plan for the shorter, amended die faces. Spend a nudge only when it opens a better route.',

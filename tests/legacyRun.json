@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "run": {
+    "seed": "before-boards",
+    "draws": 1,
+    "stage": 0,
+    "tile": 1,
+    "rolls": 6,
+    "nudges": 2,
+    "total": 0,
+    "gold": 0,
+    "maxChain": 0,
+    "links": [
+      {
+        "id": "lad-0",
+        "kind": "ladder",
+        "from": 3,
+        "to": 21,
+        "rate": 5
+      },
+      {
+        "id": "lad-1",
+        "kind": "ladder",
+        "from": 6,
+        "to": 25,
+        "rate": 5
+      },
+      {
+        "id": "lad-2",
+        "kind": "ladder",
+        "from": 9,
+        "to": 28,
+        "rate": 5
+      },
+      {
+        "id": "lad-3",
+        "kind": "ladder",
+        "from": 14,
+        "to": 38,
+        "rate": 5
+      },
+      {
+        "id": "lad-4",
+        "kind": "ladder",
+        "from": 31,
+        "to": 58,
+        "rate": 5
+      },
+      {
+        "id": "snk-0",
+        "kind": "snake",
+        "from": 21,
+        "to": 9,
+        "mult": 1.5
+      },
+      {
+        "id": "snk-1",
+        "kind": "snake",
+        "from": 25,
+        "to": 14,
+        "mult": 1.5
+      },
+      {
+        "id": "snk-2",
+        "kind": "snake",
+        "from": 42,
+        "to": 19,
+        "mult": 1.5
+      },
+      {
+        "id": "snk-3",
+        "kind": "snake",
+        "from": 62,
+        "to": 31,
+        "mult": 1.5
+      }
+    ],
+    "pending": 2,
+    "phase": "board"
+  },
+  "checksum": "55a4df24"
+}

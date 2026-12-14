@@ -96,3 +96,36 @@ test('play every blind with a seeded build and place links through the shop',asy
   await expect(page.locator('#ante')).toHaveText('Ante 1 / 3');
   await expect(page.locator('#total')).toHaveText('0');
 });
+
+test('buy, equip and resume loaded dice with distinct landing odds and local records',async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  await page.locator('#roll').press('Enter');
+  await expect(page.locator('#keep')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#roll')).toBeFocused();
+  await page.evaluate(()=>{
+    for(let i=0;i<5 && document.getElementById('roll');i++){
+      document.getElementById('roll')!.click();
+      document.getElementById('keep')!.click();
+    }
+  });
+  const before=Number(await page.locator('#gold').textContent());
+  const purchase=page.locator('[data-purchase="die_evens"]');
+  await purchase.click();
+  await expect(page.locator('#gold')).toHaveText(String(before-5));
+  await expect(purchase).toHaveCount(0);
+  await page.locator('#next').click();
+  const loaded=page.locator('[data-die="die_evens"]');
+  await expect(loaded).toHaveAttribute('aria-pressed','false');
+  await loaded.click();
+  await page.reload();
+  await expect(page.locator('#game')).toHaveAttribute('data-ready','true',{timeout:20000});
+  await expect(loaded).toHaveAttribute('aria-pressed','true');
+  await page.locator('#trace').click();
+  await expect(page.locator('[data-odds]')).toHaveCount(3);
+  await page.locator('#roll').click();
+  await expect(page.locator('.dice h2')).toHaveText(/Face [246]/);
+  await page.locator('#options').click();
+  await expect(page.locator('#awards')).toContainText('First circuit');
+});

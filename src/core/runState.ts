@@ -14,13 +14,28 @@ function layout(id:BoardId = 'brd_classic') {
 }
 const rung = catalog.ladders.find(l => l.id === 'lad_wooden')!;
 const adder = catalog.snakes.find(s => s.id === 'snk_garden')!;
-const standard = catalog.dice.find(d => d.id === 'die_standard')!;
+const dieIds = ['die_standard','die_evens','die_odds'] as const;
+export type DieId = typeof dieIds[number];
+export const dice = dieIds.map(id => {
+  const die = catalog.dice.find(d => d.id === id);
+  if (!die || die.effect_type !== 'standard' || !die.faces.every(f => Number.isInteger(f) && Number(f) >= 1 && Number(f) <= 6)) throw new Error('Unsupported die: ' + id);
+  return {id,name:die.name,cost:die.cost,faces:die.faces.map(Number),special:die.special};
+});
+function startingBag(boardId?:BoardId):DieId[] {
+  return layout(boardId).dice.map(id => {
+    const die = dice.find(d => d.id === id);
+    if (!die) throw new Error('Unsupported starting die: ' + id);
+    return die.id;
+  });
+}
 export const blinds = ['Small Blind','Big Blind','Boss Blind'] as const;
 const bossOrder = ['boss_short_board','boss_heavy_dice','boss_chain_dampener'].map(id => catalog.bosses.find(b => b.id === id)!);
 export const bosses = bossOrder.map(b => b.name);
 export type Run = {
   seed:string;
   boardId?:BoardId;
+  dieId?:DieId;
+  bag?:DieId[];
   draws:number;
   stage:number;
   tile:number;
@@ -33,6 +48,24 @@ export type Run = {
   pending:number|null;
   phase:'board'|'shop'|'lost'|'won'
 };
+export const dieBag = (s:Run):DieId[] => s.bag ?? startingBag(s.boardId);
+export const activeDie = (s:Run) => dice.find(d => d.id === s.dieId) ?? dice[0];
+
+export function equipDie(s:Run,id:DieId):Run {
+  if (s.phase !== 'board' || s.rolls < 1 || s.pending !== null || !dieBag(s).includes(id) || id === activeDie(s).id) return s;
+  return {...s,dieId:id};
+}
+
+export function buyDie(s:Run,id:DieId) {
+  if (s.phase !== 'shop') return {error:'The shop is closed'};
+  const die = dice.find(d => d.id === id);
+  if (!die) return {error:'Unknown die'};
+  const bag = dieBag(s);
+  if (bag.includes(id)) return {error:'Already in your bag'};
+  if (bag.length >= 3) return {error:'Your dice bag is full'};
+  if (s.gold < die.cost) return {error:'Need ' + die.cost + ' gold'};
+  return {next:{...s,gold:s.gold-die.cost,bag:[...bag,id]}};
+}
 export const activeBoss = (s:Run) => bossOrder[Math.floor(s.stage / 3)];
 function currentRule(s:Run) {
   return s.stage % 3 === 2 ? activeBoss(s) : undefined;
@@ -51,7 +84,7 @@ export function initial(seed:string,boardId:BoardId = 'brd_classic'):Run {
     ...board.snakes.map(([from,to,id],i) => ({id:'snk-'+i,kind:'snake' as const,from:Number(from),to:Number(to),mult:catalog.snakes.find(s => s.id === id)!.mult}))
   ];
   return {
-    seed,boardId,draws:0,stage:0,tile:1,rolls:board.base_rolls,nudges:board.base_nudges,total:0,
+    seed,boardId,bag:startingBag(boardId),dieId:'die_standard',draws:0,stage:0,tile:1,rolls:board.base_rolls,nudges:board.base_nudges,total:0,
     gold:board.start_gold,maxChain:0,links,pending:null,phase:'board'
   };
 }
@@ -64,7 +97,8 @@ export function roll(s:Run):Run {
   if (s.phase !== 'board' || s.pending !== null || s.rolls < 1) return s;
   const rng = seeded(s.seed,'dice');
   for(let i=0;i<s.draws;i++) rng();
-  const raw = Number(standard.faces[Math.floor(rng() * standard.faces.length)]);
+  const {faces} = activeDie(s);
+  const raw = faces[Math.floor(rng() * faces.length)];
   const pending = adjustedFace(s,raw);
   return {...s,draws:s.draws+1,pending};
 }
@@ -99,7 +133,7 @@ export function advance(s:Run):Run {
 
 export function previewOdds(s: Run) {
   if (s.phase !== 'board' || s.rolls < 1) return [];
-  const faces = s.pending === null ? standard.faces.map(raw => adjustedFace(s,Number(raw))) : [s.pending];
+  const faces = s.pending === null ? activeDie(s).faces.map(raw => adjustedFace(s,raw)) : [s.pending];
   return Array.from(new Set(faces)).map(face => ({
     face,
     probability: faces.filter(n => n === face).length / faces.length,

@@ -117,3 +117,33 @@ describe('quota, economy and construction', () => {
     expect(commit({ ...state, pending: 1 }, 0)!.next.tile).toBe(19)
   })
 })
+
+describe('Pit of Vipers', () => {
+  it('starts with the specified ladder and snake endpoints, not the Classic starter links', () => {
+    const state = initial('pit', 'brd_vipers')
+    expect(state).toMatchObject({ boardId: 'brd_vipers', total: 0, rolls: 6, nudges: 2, tile: 1, gold: 0 })
+    expect(state.links.filter(l => l.kind === 'ladder').map(l => [l.from, l.to])).toEqual([[4, 26], [16, 44]])
+    expect(state.links.filter(l => l.kind === 'snake').map(l => [l.from, l.to])).toEqual([[26, 10], [32, 16], [44, 22], [54, 28], [68, 36], [84, 48]])
+    expect(new Set(state.links.map(l => l.id)).size).toBe(8)
+  })
+  it('uses the 4 → 26 → 10 circuit for a starting roll of three', () => {
+    const state = { ...initial('pit', 'brd_vipers'), pending: 3 }
+    const result = commit(state, 0)!.result
+    expect(result).toMatchObject({ tile: 10, points: 119, mult: 1.5, chain: 2, score: 178 })
+    expect(result.events.map(e => e.tile)).toEqual([2, 3, 4, 26, 10])
+  })
+  it('keeps the board and its manual link through a shop visit', () => {
+    const state: Run = { ...initial('pit', 'brd_vipers'), phase: 'shop', rolls: 0, gold: 4 }
+    const next = advance(buy(state, 'ladder', 10, 32).next!)
+    expect(next).toMatchObject({ boardId: 'brd_vipers', stage: 1, rolls: 6, tile: 1, nudges: 2, gold: 0 })
+    const result = commit({ ...next, pending: 3 }, 0)!.result
+    expect(result.events.filter(e => e.linkId).map(e => e.tile)).toEqual([26, 10, 32, 16, 44, 22])
+    expect(result).toMatchObject({ points: 369, mult: 3.375, chain: 6, score: 1245, tile: 22 })
+  })
+  it('rejects an unknown board instead of silently loading Classic', () => {
+    expect(() => initial('unknown', 'missing' as Parameters<typeof initial>[1])).toThrow()
+  })
+  it('keeps an explicit Classic start equivalent to the default start', () => {
+    expect(initial('default')).toEqual(initial('default', 'brd_classic'))
+  })
+})

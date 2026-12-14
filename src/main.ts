@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { activeBoss, advance, blinds, buy, commit, goalTile, initial, previewOdds, quota, roll, type BoardId, type Run } from './core/runState';
+import { readMeta, recordProgress } from './core/metaProfile';
+import { activeDie, buyDie, dice, dieBag, equipDie, activeBoss, advance, blinds, buy, commit, goalTile, initial, previewOdds, quota, roll, type BoardId, type Run } from './core/runState';
 import { clearRun, loadRun, saveRun } from './core/saveManager';
 import { coordinates, type Link } from './core/board';
 import { resolveRoll, type Event } from './core/chainResolver';
@@ -27,7 +28,10 @@ const settings = Object.keys(prefs) as Preference[];
 for (const key of settings) if(read(key)!==null) prefs[key]=read(key)==='yes';
 let speed = [1,2,4].find(n=>String(n)===read('speed'))??1;
 let guide = !read('guided');
-let run = loadRun() ?? initial(guide ? tutorialSeed : randomSeed());
+const resumed=loadRun();
+let sessionId=(resumed && read('session')) || randomSeed()+randomSeed();
+persist('session',sessionId);
+let run = resumed ?? initial(guide ? tutorialSeed : randomSeed());
 let detail = 'Reach the quota before your rolls run out.';
 let tracing = false;
 let held = false;
@@ -38,6 +42,12 @@ let from:number|undefined;
 let fastForward:undefined|(()=>void);
 let focusTile=run.tile;
 let loading = true;
+let usingKeyboard=false;
+document.addEventListener('keydown',()=>{usingKeyboard=true},true);
+document.addEventListener('pointerdown',()=>{usingKeyboard=false},true);
+function focusAction(id:string){
+  if(usingKeyboard) button(id)?.focus({preventScroll:true});
+}
 const board = new BoardScene(()=>{
   loading=false;
   el('game').dataset.ready='true';
@@ -122,7 +132,51 @@ function face(value:number) {
   return '<div class="die" aria-hidden="true">'+pips.map(n=>'<i style="grid-area:'+Math.ceil(n/3)+'/'+((n-1)%3+1)+'"></i>').join('')+'</div>';
 }
 function dieCard(value:number|null){
-  return '<div class="dice">'+face(value??5)+'<div><span class="cap">'+(value?'You rolled':'Dice bag')+'</span><h2>'+(value?'Face '+value:'Standard die')+'</h2></div></div>';
+  return '<div class="dice">'+face(value??activeDie(run).faces[4])+'<div><span class="cap">'+(value?'You rolled':'Dice bag')+'</span><h2>'+(value?'Face '+value:activeDie(run).name)+'</h2></div></div>';
+}
+function diceRow(mode:'buy'|'equip'){
+  const bag=dieBag(run);
+  const entries=dice.filter(d=>bag.includes(d.id)===(mode==='equip'));
+  if(!entries.length || (mode==='equip' && entries.length===1))return;
+  const row=document.createElement('div');
+  row.className='dice-row';
+  for(const d of entries){
+    const btn=document.createElement('button');
+    const faces=d.id==='die_standard'?'1–6':[...new Set(d.faces)].join(' · ');
+    btn.innerHTML='<span>'+d.name.replace('Loaded ','').replace(' Die','')+'</span><small>'+faces+'</small>';
+    if(mode==='buy'){
+      btn.dataset.purchase=d.id;
+      btn.querySelector('span')!.textContent=d.name+' · '+d.cost+'g';
+      btn.disabled=run.gold<d.cost;
+      btn.onclick=()=>{
+        const purchase=buyDie(run,d.id);
+        if(!purchase.next){message(purchase.error);return}
+        run=purchase.next;shop=undefined;from=undefined;hovered=undefined;
+        detail=d.name+' added. Select it before rolling next blind.';
+        save();render();focusAction('next');tell(detail);
+      };
+    }else{
+      btn.dataset.die=d.id;
+      btn.setAttribute('aria-pressed',String(activeDie(run).id===d.id));
+      btn.onclick=()=>{
+        run=equipDie(run,d.id);held=false;hovered=undefined;
+        detail=d.name+' equipped. Trace shows possible landings.';
+        save();render();focusAction('roll');tell(detail);
+      };
+    }
+    row.append(btn);
+  }
+  action.insertBefore(row,el('hint'));
+}
+function profile(){
+  const p=readMeta();
+  const stats=document.createElement('p');
+  stats.id='records';
+  stats.textContent='Local records · '+p.wins+' wins in '+p.totalRunsCompleted+' finished runs. Best roll: '+fmt(p.bestScore)+' · Longest chain: '+p.bestChain+'.';
+  const awards=document.createElement('p');
+  awards.id='awards';
+  awards.textContent=p.achievements.length?'Achievements · '+p.achievements.join(' · '):'Chain three links in one roll for your first achievement.';
+  el('content').append(stats,awards);
 }
 function render(){
   applySettings();
@@ -171,6 +225,7 @@ function render(){
   if(run.phase==='board'){
     if(run.pending===null) {
       action.innerHTML=dieCard(null)+'<button class="primary" id="roll">Roll die</button><p id="hint"></p>';
+      diceRow('equip');
       button('roll').disabled=loading;
       button('roll').onclick=()=>dispatchRoll();
       const die=action.querySelector<HTMLElement>('.dice')!;
@@ -193,6 +248,7 @@ function render(){
     }
   } else if(run.phase==='shop'){
     action.innerHTML='<div class="action-title"><h2>Circuit shop</h2><span class="cap">Cleared ✓</span></div><div class="buys"><button id="ladder"><span>□ Cedar Rung</span>4 gold</button><button id="snake"><span>◇ Garden Adder</span>4 gold</button></div><p id="hint"></p><p id="economy">Earn 1 gold per 5 held (max 5). Beat 2× quota for +1 or 5× for +2.</p><button id="next" class="primary">Next blind →</button>';
+    diceRow('buy');
     for(const kind of ['ladder','snake'] as const) {
       const btn=button(kind);
       btn.disabled=run.gold<4;
@@ -208,10 +264,14 @@ function render(){
       endGuide();shop=undefined;from=undefined;
       run=advance(run);
       detail='New blind. Your links carry over.';
-      save();render();tell(detail);
+      save();render();focusAction('roll');tell(detail);
     };
   } else {
     action.innerHTML='<h2>'+(run.phase==='won'?'Circuit complete':'Circuit broken')+'</h2><p>Ante '+ante+' · Best chain: '+run.maxChain+' links · '+run.draws+' rolls</p><button class="primary" id="again">Replay this seed</button><button id="fresh">New run</button>';
+    const records=document.createElement('p');
+    const p=readMeta();
+    records.textContent='Career · '+p.wins+' wins · Best roll '+fmt(p.bestScore)+' · '+p.achievements.length+' achievements';
+    action.append(records);
     button('again').onclick=()=>start(run.seed,run.boardId);
     button('fresh').onclick=()=>start(randomSeed(),run.boardId);
   }
@@ -219,13 +279,15 @@ function render(){
 }
 function start(seed:string,boardId:BoardId='brd_classic'){
   endGuide();fastForward=undefined;shop=undefined;from=undefined;nudge=0;hovered=undefined;held=false;
+  sessionId=randomSeed()+randomSeed();
+  persist('session',sessionId);
   clearRun();run=initial(seed,boardId);detail=boardId==='brd_vipers'?'Pit of Vipers · Aim for the ladder at 4, then 16.':'Reach the quota before your rolls run out.';
-  save();render();tell('New run. Small Blind.');
+  save();render();focusAction('roll');tell('New run. Small Blind.');
 }
 function dispatchRoll(){
   if(loading || fastForward || run.pending!==null || run.phase!=='board')return;
   synth.unlock();synth.play('roll');run=roll(run);held=false;hovered=undefined;nudge=0;
-  save();render();tell('Rolled '+run.pending+'. Keep or nudge.');
+  save();render();focusAction('keep');tell('Rolled '+run.pending+'. Keep or nudge.');
 }
 function floating(tile:number,value:string){
   if(prefs.reduced)return;
@@ -250,16 +312,18 @@ function play(change:-1|0|1){
   const finish=()=>{
     cancelAnimationFrame(frame);
     fastForward=undefined;
-    run=next;nudge=0;hovered=undefined;
+    run=next;recordProgress(sessionId,run,result.score);nudge=0;hovered=undefined;
     detail='Banked +'+fmt(result.score)+' · '+fmt(result.points)+' × '+Number(result.mult.toFixed(2))+' · '+result.chain+' links';
     if(run.phase==='shop')detail='Earned '+(run.gold-oldGold)+' gold. '+(run.boardId==='brd_vipers' && run.stage===0?'Try a ladder from 10 to 32.':'Pick a link, then two tiles.');
     synth.play(run.phase==='lost'?'loss':run.phase==='board'?'bank':'clear');
     save();render();tell(detail+' · Round total '+run.total);
+    focusAction(run.phase==='board'?'roll':run.phase==='shop'?'next':'again');
     floating(run.tile,'+'+fmt(result.score));
   };
   if(prefs.reduced){finish();return}
   fastForward=finish;
   render();
+  focusAction('skip');
   const tick=(time:number)=>{
     if(fastForward!==finish)return;
     const e=result.events[index];
@@ -331,12 +395,13 @@ for(let tile=1;tile<=100;tile++){
 button('trace').onclick=()=>{tracing=!tracing;hovered=undefined;button('trace').setAttribute('aria-pressed',String(tracing));draw()};
 button('speed').onclick=()=>{speed=speed===4?1:speed*2;persist('speed',String(speed));applySettings()};
 button('help').onclick=()=>{
-  html('content','<h2 id="dialog-title">The great circuit</h2><img class="art" alt="" src="'+import.meta.env.BASE_URL+'assets/ouroboros-key-art.webp"><p><b>Beat the quota, not the board.</b> Each step earns 3 points. Ladders add points. Snakes multiply them. Both can trigger twice per roll.</p><p>Keep the die or spend a nudge to adjust it by one. Each roll banks its own points × multiplier. Ten links double the multiplier. Reaching the crown ends the blind early with 50 bonus points.</p><p>After a clear, buy links by picking a start and an end tile. Wire exits to other entries. Beat three blinds in each of three antes.</p><p><kbd>Space</kbd> roll, keep or skip · <kbd>← →</kbd> pick nudges · <kbd>Enter</kbd> select · <kbd>Esc</kbd> cancel placement. Turn on Trace to highlight reachable chains.</p>');
+  html('content','<h2 id="dialog-title">The great circuit</h2><img class="art" alt="" src="'+import.meta.env.BASE_URL+'assets/ouroboros-key-art.webp"><p><b>Beat the quota, not the board.</b> Each step earns 3 points. Ladders add points. Snakes multiply them. Both can trigger twice per roll.</p><p>Keep the die or spend a nudge to adjust it by one. Each roll banks its own points × multiplier. Ten links double the multiplier. Reaching the crown ends the blind early with 50 bonus points.</p><p>After a clear, buy links by picking a start and an end tile. Wire exits to other entries. Buy loaded dice to narrow the possible faces, then switch freely before rolling. Beat three blinds in each of three antes.</p><p><kbd>Space</kbd> roll, keep or skip · <kbd>← →</kbd> pick nudges · <kbd>Enter</kbd> select · <kbd>Esc</kbd> cancel placement. Turn on Trace to highlight reachable chains.</p>');
   dialog.showModal();
 };
 button('options').onclick=()=>{
   const labels={muted:'Mute sound',contrast:'High contrast',reduced:'Reduced motion'};
   html('content','<h2 id="dialog-title">Settings</h2>'+settings.map(key=>'<label class="options">'+labels[key]+'<input id="'+key+'" type="checkbox" '+(prefs[key]?'checked':'')+'></label>').join(''));
+  profile();
   for(const key of settings){
     const input=el<HTMLInputElement>(key);
     input.onchange=()=>{

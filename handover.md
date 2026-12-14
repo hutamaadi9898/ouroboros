@@ -28,9 +28,11 @@
 
 ## Implementation handover · 2026-12-14
 
-- Built a Phaser 4.3 browser slice on the Classic 10×10 board. It covers three Antes (nine blinds), seeded rolling, two round nudges, per-roll score banking, two link charges per piece, shop placement, three boss rules and local save/replay.
+- Built a Phaser 4.3 browser slice on the Classic 10×10 board. It covers three Antes (nine blinds) on Classic or optional Pit of Vipers, seeded rolling, two round nudges, per-roll score banking, two link charges per piece, shop placement, three boss rules and local save/replay.
 - Kept the full PRD and data catalogs as design inputs. Browser play does not yet cover the full catalogs, eight-Ante campaign, Endless, all unlocks, distribution or telemetry.
 - Corrected the PRD's opening-roll arithmetic to 286 in the playable experience. A 28→6 snake extends the starting circuit without closing it; 28→3 closes the four-piece circuit.
 - Replaced the third boss with The Dampener after independent fixed-seed review found a universal two-purchase strategy. This is a deterministic policy simulation, not a human-playtest metric.
 - Original art and vector icon set are under `public/assets/`. The Field Codex distinguishes implemented content from designs.
 - Next milestone: add meaningful shop/dice variety and an alternate board, then validate on actual phone and integrated-GPU hardware with human playtesters.
+
+- Second iteration: integrated Standard, Loaded Evens and Loaded Odds into the shop, equip controls and odds previews; added local career summaries and eight feats; included a repeatable browser measurement script and a validated Wrangler static-asset playtest configuration. No Worker was deployed.
